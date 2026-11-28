@@ -67,7 +67,7 @@ Around that flow, the project implements and documents the engineering practices
 
 ## 4. Concepts covered
 
-Each concept below will have a dedicated file in `docs/concepts/` explaining the theory and pointing to where it is implemented.
+Each concept below has a dedicated file in [`docs/concepts/`](docs/concepts/README.md) explaining the theory and pointing to where it is implemented.
 
 ### 4.1 LLM fundamentals
 
