@@ -1,6 +1,8 @@
 # ADR-0005 — Python, FastAPI and Pydantic
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0012](0012-hybrid-typescript-python-stack.md)
+
+> Python remains the language for `ml/` (training, explainability, fairness, MLflow, model server). The product side moved to TypeScript.
 - **Date:** 2026-11-23
 
 ## Context

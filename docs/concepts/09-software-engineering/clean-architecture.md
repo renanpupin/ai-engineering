@@ -12,7 +12,7 @@ AI tooling changes monthly. If business rules depend on a specific LLM SDK, vect
 
 ## How it works
 
-See the layer diagram and module map in [03-clean-architecture](../../architecture/03-clean-architecture.md). The rule is enforced automatically with an import-linter contract in CI.
+See the layer diagram and module map in [03-clean-architecture](../../architecture/03-clean-architecture.md). The rule is enforced twice: layers are separate pnpm packages with explicit dependencies, and dependency-cruiser checks imports in CI (ADR-0012).
 
 ## In Lumen
 

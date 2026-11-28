@@ -1,86 +1,108 @@
 # Agent I/O Contracts — v1
 
-All agent outputs are structured and validated. Field names below are normative; types are expressed in Python / Pydantic notation.
+All agent outputs are structured and validated. Schemas are defined with **Zod** in `packages/contracts` (ADR-0012). Field names below are normative. TypeScript types are inferred from the schemas (`z.infer<typeof Schema>`), and JSON Schema is generated from them for providers' structured-output APIs and for the Python side.
+
+## Shared
+
+```ts
+export const Citation = z.object({
+  type: z.enum(["policy", "document"]),
+  policyVersion: z.string().nullable(),
+  sectionId: z.string().nullable(),
+  documentId: z.string().nullable(),
+  page: z.number().int().nullable(),
+});
+```
 
 ## ExtractionResult (AG-02)
 
-```python
-class ExtractedField:
-    name: str                 # e.g. "annual_revenue"
-    value: float | str | None
-    unit: str | None          # e.g. "EUR"
-    period: str | None        # e.g. "FY2025"
-    confidence: float         # 0..1
-    status: Literal["ok", "missing", "low_confidence"]
-    source: Citation          # document_id + page + bounding box
+```ts
+export const ExtractedField = z.object({
+  name: z.string(),                          // e.g. "annual_revenue"
+  value: z.union([z.number(), z.string()]).nullable(),
+  unit: z.string().nullable(),               // e.g. "EUR"
+  period: z.string().nullable(),             // e.g. "FY2025"
+  confidence: z.number().min(0).max(1),
+  status: z.enum(["ok", "missing", "low_confidence"]),
+  source: Citation,                          // document + page (+ bounding box)
+});
 
-class ExtractionResult:
-    fields: list[ExtractedField]
-    document_types: list[str]
+export const ExtractionResult = z.object({
+  fields: z.array(ExtractedField),
+  documentTypes: z.array(z.string()),
+});
 ```
 
 Required fields: `annual_revenue`, `ebitda`, `total_debt`, `cash`, `years_in_business`, `monthly_debt_service`.
 
 ## PolicyFindings (AG-03)
 
-```python
-class Citation:
-    type: Literal["policy", "document"]
-    policy_version: str | None
-    section_id: str | None
-    document_id: str | None
-    page: int | None
+```ts
+export const PolicyFinding = z.object({
+  ruleSummary: z.string(),
+  applies: z.boolean(),
+  satisfied: z.boolean().nullable(),
+  citations: z.array(Citation).min(1),
+});
 
-class PolicyFinding:
-    rule_summary: str
-    applies: bool
-    satisfied: bool | None
-    citations: list[Citation]   # min 1
-
-class PolicyFindings:
-    findings: list[PolicyFinding]
-    covered: bool               # False → abstain
+export const PolicyFindings = z.object({
+  findings: z.array(PolicyFinding),
+  covered: z.boolean(),                      // false → abstain
+});
 ```
 
 ## RiskAssessment (AG-04)
 
-```python
-class FeatureAttribution:
-    feature: str
-    contribution: float         # signed
+Produced by the Python `lumen-risk` server. The Zod schema is the source of truth; the Pydantic model on the Python side is generated from its JSON Schema.
 
-class RiskAssessment:
-    probability_of_default: float   # 0..1
-    risk_band: Literal["A", "B", "C", "D", "E"]
-    model_version: str
-    top_factors: list[FeatureAttribution]
-    explanation: str
+```ts
+export const FeatureAttribution = z.object({
+  feature: z.string(),
+  contribution: z.number(),                  // signed
+});
+
+export const RiskAssessment = z.object({
+  probabilityOfDefault: z.number().min(0).max(1),
+  riskBand: z.enum(["A", "B", "C", "D", "E"]),
+  modelVersion: z.string(),
+  topFactors: z.array(FeatureAttribution),
+  explanation: z.string(),
+});
 ```
 
 ## Recommendation (AG-01)
 
-```python
-class Recommendation:
-    outcome: Literal["approve", "reject", "refer"]
-    confidence: float
-    risk: RiskAssessment
-    findings: PolicyFindings
-    rationale: str
-    citations: list[Citation]       # min 1
-    escalation_reasons: list[str]
+```ts
+export const Recommendation = z.object({
+  outcome: z.enum(["approve", "reject", "refer"]),
+  confidence: z.number().min(0).max(1),
+  risk: RiskAssessment,
+  findings: PolicyFindings,
+  rationale: z.string(),
+  citations: z.array(Citation).min(1),
+  escalationReasons: z.array(z.string()),
+});
 ```
 
 ## ReviewResult (AG-05)
 
-```python
-class CriterionScore:
-    criterion: Literal["groundedness", "citation_validity", "policy_compliance",
-                       "completeness", "risk_consistency"]
-    score: float      # 0..1
-    issues: list[str]
+```ts
+export const CriterionScore = z.object({
+  criterion: z.enum([
+    "groundedness", "citation_validity", "policy_compliance",
+    "completeness", "risk_consistency",
+  ]),
+  score: z.number().min(0).max(1),
+  issues: z.array(z.string()),
+});
 
-class ReviewResult:
-    scores: list[CriterionScore]
-    passed: bool
-    action: Literal["accept", "revise", "escalate"]
+export const ReviewResult = z.object({
+  scores: z.array(CriterionScore),
+  passed: z.boolean(),
+  action: z.enum(["accept", "revise", "escalate"]),
+});
 ```
+
+## Naming across languages
+
+TypeScript uses `camelCase`; JSON on the wire and Python use `snake_case`. The serialization layer maps between them, and contract tests verify the mapping.

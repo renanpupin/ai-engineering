@@ -12,6 +12,8 @@ Without it, "the good model" is a file on someone's laptop and nobody knows how 
 
 ## How it works
 
+Training code is Python (`ml/`, ADR-0012):
+
 ```python
 with mlflow.start_run():
     mlflow.log_params({"model": "xgboost", "max_depth": 4})

@@ -19,4 +19,4 @@ Use Clean Architecture: `domain` ← `application` ← `infrastructure` / `inter
 ## Consequences
 - Domain and use cases are unit-tested without network or models (TDD).
 - Providers can be swapped by configuration.
-- An import-linter rule in CI forbids framework imports in `domain`.
+- Layer rules are enforced in CI: dependency-cruiser for TypeScript packages, import-linter for `ml/` (ADR-0012).

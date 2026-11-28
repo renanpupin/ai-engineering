@@ -10,7 +10,7 @@ flowchart LR
     end
 
     subgraph Lumen
-        API["<b>API</b><br/>FastAPI<br/>auth, RBAC, guardrails,<br/>case submission"]
+        API["<b>API</b><br/>Fastify · TS<br/>auth, RBAC, guardrails,<br/>case submission"]
         Q[["<b>Queue</b><br/>Redis Streams"]]
         WK["<b>Agent workers</b><br/>orchestrator + agents"]
         RT["<b>LLM gateway</b><br/>router, budgets,<br/>semantic cache"]
@@ -22,7 +22,7 @@ flowchart LR
             MC["lumen-cases"]
         end
 
-        MS["<b>Model server</b><br/>risk model inference"]
+        MS["<b>Model server</b><br/>Python · risk model inference"]
         ING["<b>Ingestion job</b><br/>policy chunk + embed"]
         TR["<b>Training pipeline</b><br/>batch job"]
 
@@ -57,16 +57,18 @@ flowchart LR
 
 | Container | Technology | Responsibility | Scales by |
 |---|---|---|---|
-| API | FastAPI | Auth, RBAC, input guardrails, idempotent submission, reads | Replicas (stateless) |
+| API | TypeScript · Fastify | Auth, RBAC, input guardrails, idempotent submission, reads | Replicas (stateless) |
 | Queue | Redis Streams | Decouple submission from processing; backpressure | — |
-| Agent workers | Python | Run the orchestrator and agents per case | Replicas on queue depth |
-| LLM gateway | Python module or service | Tier routing, fallback, token budgets, cost tracking, semantic cache | Replicas |
-| MCP servers | MCP (Python SDK) | Expose policy search, risk scoring, document parsing, case actions | Replicas |
-| Model server | FastAPI / MLflow serving | Low-latency risk model inference | Replicas |
-| Ingestion job | Batch | Chunk, embed and index policy versions | On demand |
-| Training pipeline | Batch | Train, evaluate and register risk models | On demand |
+| Agent workers | TypeScript | Run the orchestrator and agents per case | Replicas on queue depth |
+| LLM gateway | TypeScript module or service | Tier routing, fallback, token budgets, cost tracking, semantic cache | Replicas |
+| MCP servers | MCP TypeScript SDK; `lumen-risk` with MCP Python SDK | Expose policy search, risk scoring, document parsing, case actions | Replicas |
+| Model server | Python · FastAPI / MLflow serving | Low-latency risk model inference | Replicas |
+| Ingestion job | TypeScript · batch | Chunk, embed and index policy versions | On demand |
+| Training pipeline | Python · batch | Train, evaluate and register risk models | On demand |
 | PostgreSQL + pgvector | PostgreSQL | Cases, audit log, vectors, long-term memory | Vertical, read replicas |
 | Object storage | S3 / MinIO | Documents and artifacts | Managed |
 | MLflow | MLflow | Experiments and model registry | Single instance |
+
+**Languages:** TypeScript for the product containers, Python for training, the model server and `lumen-risk` (ADR-0012). The MCP protocol is the boundary between them.
 
 **Why a queue:** a full case takes tens of seconds and calls external models. Async processing keeps the API fast, absorbs spikes and allows retries without losing work (NFR-S03, NFR-R04).

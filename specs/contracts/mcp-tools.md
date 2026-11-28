@@ -2,14 +2,16 @@
 
 Lumen exposes domain capabilities as **Model Context Protocol (MCP)** servers. Agents consume them as tools. Each tool declares an input schema, an output schema, required permission and side effects.
 
+Servers are written in **TypeScript** (MCP TypeScript SDK), except `lumen-risk`, which is written in **Python** (MCP Python SDK) next to the model it serves (ADR-0012). Types below use JSON Schema / TypeScript notation; the wire format is JSON with `snake_case` fields.
+
 | Server | Tool | Input | Output | Side effects | Permission |
 |---|---|---|---|---|---|
-| `lumen-risk` | `score_application` | `features: dict[str, float]` | `RiskAssessment` (without explanation) | None | `risk:score` |
-| `lumen-risk` | `explain_score` | `features`, `model_version` | `list[FeatureAttribution]` | None | `risk:score` |
-| `lumen-policy` | `search_policy` | `query: str`, `top_k: int ≤ 10`, `policy_version?: str` | `list[{section_id, text, score}]` | None | `policy:read` |
-| `lumen-docs` | `parse_pdf` | `document_id` | `pages: list[{page, text, tables}]` | None | `documents:read` |
-| `lumen-docs` | `ocr_image` | `document_id` | `blocks: list[{text, bbox}]` | None | `documents:read` |
-| `lumen-cases` | `escalate` | `case_id`, `reasons: list[str]` | `{status}` | Changes case status | `cases:escalate` |
+| `lumen-risk` | `score_application` | `features: Record<string, number>` | `RiskAssessment` (without explanation) | None | `risk:score` |
+| `lumen-risk` | `explain_score` | `features`, `model_version` | `FeatureAttribution[]` | None | `risk:score` |
+| `lumen-policy` | `search_policy` | `query: string`, `top_k: integer ≤ 10`, `policy_version?: string` | `Array<{section_id, text, score}>` | None | `policy:read` |
+| `lumen-docs` | `parse_pdf` | `document_id` | `pages: Array<{page, text, tables}>` | None | `documents:read` |
+| `lumen-docs` | `ocr_image` | `document_id` | `blocks: Array<{text, bbox}>` | None | `documents:read` |
+| `lumen-cases` | `escalate` | `case_id`, `reasons: string[]` | `{status}` | Changes case status | `cases:escalate` |
 
 ## Rules
 

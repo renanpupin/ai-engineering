@@ -4,7 +4,7 @@
 
 ## What it is
 
-Structured output means the model returns data matching a schema (JSON Schema / Pydantic) instead of free text. Providers support it via JSON mode, schema-constrained decoding or tool-call arguments.
+Structured output means the model returns data matching a schema (JSON Schema, defined in code with Zod) instead of free text. Providers support it via JSON mode, schema-constrained decoding or tool-call arguments.
 
 ## Why it matters
 
@@ -12,19 +12,23 @@ Agents are components in a software system. Free text cannot be validated, route
 
 ## How it works
 
-```python
-class PolicyFinding(BaseModel):
-    rule_summary: str
-    applies: bool
-    satisfied: bool | None
-    citations: list[Citation] = Field(min_length=1)
+```ts
+export const PolicyFinding = z.object({
+  ruleSummary: z.string(),
+  applies: z.boolean(),
+  satisfied: z.boolean().nullable(),
+  citations: z.array(Citation).min(1),
+});
+export type PolicyFinding = z.infer<typeof PolicyFinding>;
 ```
 
-Flow: schema sent with the request → model output → Pydantic validation → on failure, one retry with the validation error → on second failure, the step fails visibly.
+One definition gives three things: the TypeScript type, runtime validation, and the JSON Schema sent to the provider.
+
+Flow: schema sent with the request → model output → Zod validation (`safeParse`) → on failure, one retry with the validation error → on second failure, the step fails visibly.
 
 ## In Lumen
 
-- Every agent returns a Pydantic model defined in `contracts/agent-io.md`.
+- Every agent returns an object validated by a Zod schema from `packages/contracts` (see `contracts/agent-io.md`).
 - Schema validity on first attempt is a tracked metric (M-Q08).
 - Contract tests ensure schemas and their consumers stay compatible.
 

@@ -12,7 +12,8 @@ In a multi-agent system there are many interfaces between components that evolve
 
 ## How it works
 
-- **Schema contracts**: Pydantic models exported to JSON Schema; CI fails on breaking changes.
+- **Schema contracts**: Zod schemas generate JSON Schema, which is committed; CI fails on breaking changes.
+- **Cross-language contracts**: the Python `lumen-risk` server and the TypeScript agents are both tested against the same JSON Schema (ADR-0012).
 - **Tool contracts**: each MCP tool is called with valid and invalid inputs; outputs and typed errors are checked.
 - **API contracts**: OpenAPI spec compared against the previous version.
 

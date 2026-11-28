@@ -1,6 +1,6 @@
 # 03 — Clean Architecture
 
-Level 3 of the C4 model for the Python codebase. See ADR-0003.
+Level 3 of the C4 model for the TypeScript codebase, with ML in Python. See ADR-0003 and ADR-0012.
 
 ## The dependency rule
 
@@ -9,7 +9,7 @@ Dependencies point **inward**. The domain knows nothing about frameworks, models
 ```mermaid
 flowchart TB
     subgraph L4["interfaces — delivery"]
-        HTTP["FastAPI routes"]
+        HTTP["Fastify routes"]
         CLIi["CLI"]
         MCPS["MCP server entrypoints"]
     end
@@ -81,29 +81,54 @@ classDiagram
 
 ## Module map
 
+A pnpm monorepo. Layers are **packages**, so the dependency rule is also enforced by each package's declared dependencies, and checked by dependency-cruiser in CI. ML lives in a separate Python project (ADR-0012).
+
 ```
-src/lumen/
-├── domain/
-│   ├── intake/          # Application, Document, ExtractedField
-│   ├── policy/          # Policy, PolicyRule, Citation
-│   ├── risk/            # RiskAssessment, ModelVersion
-│   ├── decisioning/     # Case, Plan, Recommendation, Decision, escalation rules
-│   └── governance/      # AuditEvent, Role, Permission
-├── application/
-│   ├── ports/           # Interfaces only
-│   ├── use_cases/       # One class per use case
-│   └── agents/          # Orchestrator and specialized agents
-├── infrastructure/
-│   ├── llm/             # Provider adapters, router, cache, budgets
-│   ├── retrieval/       # Chunker, embedder, vector store, reranker
-│   ├── persistence/     # Repositories, audit log
-│   ├── tools/           # MCP client
-│   ├── guardrails/      # Guardrail chain implementations
-│   └── telemetry/       # OpenTelemetry setup
-└── interfaces/
-    ├── api/             # FastAPI
-    ├── cli/
-    └── mcp_servers/     # lumen-policy, lumen-risk, lumen-docs, lumen-cases
+lumen/
+├── packages/                    # TypeScript libraries
+│   ├── domain/                  # no runtime dependencies
+│   │   └── src/
+│   │       ├── intake/          # Application, Document, ExtractedField
+│   │       ├── policy/          # Policy, PolicyRule, Citation
+│   │       ├── risk/            # RiskAssessment, ModelVersion
+│   │       ├── decisioning/     # Case, Plan, Recommendation, Decision, escalation rules
+│   │       └── governance/      # AuditEvent, Role, Permission
+│   ├── contracts/               # Zod schemas → generated JSON Schema
+│   ├── application/             # depends on: domain, contracts
+│   │   └── src/
+│   │       ├── ports/           # Interfaces only
+│   │       ├── use-cases/       # One class per use case
+│   │       └── agents/          # Orchestrator and specialized agents
+│   └── infrastructure/          # depends on: application, domain, contracts
+│       └── src/
+│           ├── llm/             # Provider adapters, router, cache, budgets
+│           ├── retrieval/       # Chunker, embedder, vector store, reranker
+│           ├── persistence/     # Drizzle repositories, audit log
+│           ├── tools/           # MCP client
+│           ├── guardrails/      # Guardrail chain implementations
+│           └── telemetry/       # OpenTelemetry setup
+├── apps/                        # TypeScript deployables (composition roots)
+│   ├── api/                     # Fastify
+│   ├── worker/                  # Agent runtime consuming the case queue
+│   ├── cli/
+│   └── mcp-servers/             # lumen-policy, lumen-docs, lumen-cases
+└── ml/                          # Python (uv)
+    ├── lumen_ml/                # features, training, evaluation, fairness
+    ├── model_server/            # FastAPI inference
+    └── mcp_risk/                # lumen-risk MCP server
+```
+
+Allowed dependencies:
+
+```mermaid
+flowchart LR
+    APPS["apps/*"] --> INFRA["infrastructure"]
+    APPS --> APP["application"]
+    INFRA --> APP
+    APP --> DOM["domain"]
+    APP --> CON["contracts"]
+    INFRA --> CON
+    ML["ml/ (Python)"] -. generated models from JSON Schema .-> CON
 ```
 
 ## Design patterns used

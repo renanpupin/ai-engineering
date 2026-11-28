@@ -12,13 +12,17 @@ It produces code that is testable by construction, documents behavior through te
 
 ## How it works
 
-```python
-# covers: domain invariant 2
-def test_reject_recommendation_requires_human_decision():
-    case = a_case(recommendation=Outcome.REJECT)
-    with pytest.raises(HumanApprovalRequired):
-        case.decide(actor=AutonomyRule("L1@1.0"))
+```ts
+// covers: domain invariant 2
+it("requires a human decision for a reject recommendation", () => {
+  const kase = aCase({ recommendation: Outcome.Reject });
+
+  expect(() => kase.decide({ actor: autonomyRule("L1@1.0") }))
+    .toThrow(HumanApprovalRequired);
+});
 ```
+
+Written with Vitest. The Python ML code follows the same practice with pytest.
 
 LLMs in unit tests are replaced by **fakes** implementing the `LLMProvider` port.
 

@@ -1,6 +1,6 @@
 # Contracts
 
-Contracts define the agreements between components. Every contract is enforced by schemas in code (Pydantic) and verified by **contract tests** in CI.
+Contracts define the agreements between components. Every contract is enforced by schemas in code — **Zod** in `packages/contracts`, the source of truth — and verified by **contract tests** in CI. JSON Schema is generated from Zod and committed; Python models for the ML side are generated from it (ADR-0012).
 
 | Contract | Between | File |
 |---|---|---|

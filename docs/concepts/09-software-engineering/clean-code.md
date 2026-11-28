@@ -12,7 +12,7 @@ Code is read far more than it is written — by teammates, reviewers and AI codi
 
 ## How it works
 
-Enforced, not hoped for: `ruff` (lint + format), `mypy` (strict types), import rules, small pull requests, review checklists. Names follow the ubiquitous language (`Recommendation`, not `result`).
+Enforced, not hoped for: `tsc --strict` and Biome (lint + format) for TypeScript, `ruff` and `mypy` for the Python ML code, layer rules, small pull requests, review checklists. Names follow the ubiquitous language (`Recommendation`, not `result`).
 
 ## In Lumen
 

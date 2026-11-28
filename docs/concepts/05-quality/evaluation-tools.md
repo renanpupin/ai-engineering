@@ -15,14 +15,14 @@ They save building infrastructure from scratch and make results visible to the t
 | Tool | Typical use |
 |---|---|
 | Langfuse | Datasets, experiments, scores linked to traces, online evals |
-| Ragas | RAG metrics: faithfulness, context precision / recall |
+| Ragas | RAG metrics: faithfulness, context precision / recall (Python; optional cross-check) |
 | promptfoo | Prompt comparisons and red-team suites in CI |
-| pytest | Deterministic graders and orchestration of eval runs |
+| Vitest | Deterministic graders and orchestration of eval runs (TypeScript) |
 | Commercial LLM observability (e.g. LangSmith, Datadog) | Managed alternatives |
 
 ## In Lumen
 
-- Eval runs are orchestrated with pytest; scores are pushed to Langfuse (ADR-0010, Proposed).
+- Eval runs are orchestrated with Vitest-based runners and promptfoo; scores are pushed to Langfuse (ADR-0010, ADR-0012). Risk model evaluation stays in Python.
 - Tools stay behind thin wrappers so they can be replaced.
 
 ## Pitfalls and trade-offs

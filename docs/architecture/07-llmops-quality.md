@@ -37,10 +37,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    C["Commit / PR"] --> LINT["Lint + types<br/>ruff, mypy"]
-    LINT --> ARCH["Architecture rules<br/>import-linter"]
+    C["Commit / PR"] --> LINT["Lint + types<br/>Biome, tsc --strict<br/>ruff, mypy for ml/"]
+    LINT --> ARCH["Architecture rules<br/>dependency-cruiser"]
     ARCH --> UNIT["Unit + integration tests<br/>coverage gate"]
-    UNIT --> CONT["Contract tests"]
+    UNIT --> CONT["Contract tests<br/>TS and Python vs.<br/>shared JSON Schema"]
     CONT --> SEC["Security scans<br/>deps, image, secrets"]
     SEC --> CHG{"Prompt / model /<br/>retrieval / agent<br/>changed?"}
     CHG -- no --> OK([Mergeable])

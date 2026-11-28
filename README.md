@@ -80,7 +80,7 @@ Each concept below has a dedicated file in [`docs/concepts/`](docs/concepts/READ
 | **Training** | Learning model weights from data (pre-training, fine-tuning, LoRA) | Risk model training in `ml/`; fine-tuning documented as an option |
 | **Inference** | Running a trained model to produce outputs | LLM calls, risk model serving, latency and throughput tuning |
 | **Embeddings** | Dense vectors that encode semantic meaning | Indexing the credit policy for retrieval |
-| **Structured outputs** | Forcing model output to match a schema (JSON / Pydantic) | Every agent returns typed, validated objects |
+| **Structured outputs** | Forcing model output to match a schema (Zod → JSON Schema) | Every agent returns typed, validated objects |
 | **Reasoning models** | Models that spend extra compute "thinking" before answering | Used selectively for hard cases, routed by cost |
 
 ### 4.2 Prompt and context engineering
@@ -211,32 +211,49 @@ Every phase ships something that runs and is documented before it is coded.
 
 ## 6. Planned repository structure
 
+A monorepo: **TypeScript** for the product, **Python** for machine learning (ADR-0012).
+
 ```
 lumen/
 ├── specs/              # Source of truth: requirements, ADRs, contracts, eval criteria, metrics
 ├── docs/
 │   ├── architecture/   # Diagrams and architecture overview
 │   └── concepts/       # One file per concept listed above
-├── src/
+├── packages/           # TypeScript libraries (Clean Architecture layers)
 │   ├── domain/         # Entities and business rules (no framework dependencies)
-│   ├── application/    # Use cases and ports (interfaces)
-│   ├── agents/         # Orchestrator, specialized agents, planning, memory
-│   ├── infrastructure/ # Adapters: LLM providers, vector DB, MCP, model registry
-│   └── interfaces/     # API (FastAPI) and CLI
-├── ml/                 # Training, experiment tracking, model registry
+│   ├── contracts/      # Zod schemas → generated JSON Schema (shared with Python)
+│   ├── application/    # Use cases, ports and agents
+│   └── infrastructure/ # Adapters: LLM providers, vector DB, MCP client, guardrails, telemetry
+├── apps/               # TypeScript deployables
+│   ├── api/            # Fastify API
+│   ├── worker/         # Agent runtime
+│   ├── cli/
+│   └── mcp-servers/    # lumen-policy, lumen-docs, lumen-cases
+├── ml/                 # Python: training, experiment tracking, model server, lumen-risk MCP server
 ├── prompts/            # Versioned prompts and changelog
 ├── evals/              # Golden datasets, judges, regression and security suites
-├── tests/              # Unit, integration and contract tests
 └── infra/              # Docker, Kubernetes / Helm, Terraform, CI/CD
 ```
+
+Unit, integration and contract tests live next to the code they test, in each package.
 
 ---
 
 ## 7. Planned stack
 
-Python · FastAPI · Pydantic · LangGraph · Qdrant / pgvector · scikit-learn / XGBoost · MLflow · Langfuse · OpenTelemetry · pytest · Docker · Kubernetes · Terraform · GitHub Actions
+| Area | TypeScript (product) | Python (ML) |
+|---|---|---|
+| Runtime and tooling | Node.js LTS · pnpm · `tsc --strict` · Biome · dependency-cruiser | `uv` · ruff · mypy |
+| API and services | Fastify · MCP TypeScript SDK | FastAPI model server · MCP Python SDK |
+| Schemas and contracts | Zod → JSON Schema | Pydantic generated from JSON Schema |
+| Agents | Custom orchestrator · LangGraph.js (compared) | — |
+| Data | PostgreSQL · pgvector · Drizzle · Redis | MLflow tracking and registry |
+| ML | — | scikit-learn · XGBoost · SHAP · Fairlearn |
+| Quality and evals | Vitest · Testcontainers · promptfoo | pytest |
+| Observability | OpenTelemetry · Langfuse | OpenTelemetry |
+| Infrastructure | Docker · Kubernetes · Helm · Terraform · GitHub Actions | ← same |
 
 LLM providers sit behind a port: Anthropic, OpenAI, or local models via Ollama / vLLM, so the project can run without paid APIs.
 
-Final choices and their trade-offs will be recorded as ADRs.
+Decisions and their trade-offs are recorded as ADRs in [`specs/adr/`](specs/adr/README.md).
 

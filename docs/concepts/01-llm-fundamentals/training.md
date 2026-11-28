@@ -24,7 +24,7 @@ For the risk model: data validation → feature engineering → train/validation
 
 ## In Lumen
 
-- The **risk model** is trained in `ml/` (logistic regression and XGBoost baselines), tracked in MLflow (FR-020).
+- The **risk model** is trained in `ml/`, the Python part of the monorepo (logistic regression and XGBoost baselines), tracked in MLflow (FR-020, ADR-0012).
 - LLMs are not fine-tuned by default; the eval datasets are designed so they could be reused as fine-tuning data later.
 - Training is reproducible: dataset hash, code commit, hyperparameters and environment are recorded.
 

@@ -21,7 +21,7 @@ All diagrams are written in [Mermaid](https://mermaid.js.org/) so they are versi
 
 ```mermaid
 flowchart TB
-    U["Analyst / Reviewer"] --> API["API<br/>FastAPI"]
+    U["Analyst / Reviewer"] --> API["API<br/>Fastify"]
     API --> GR_IN["Input guardrails"]
     GR_IN --> Q[["Case queue"]]
     Q --> W["Agent workers"]
@@ -55,4 +55,4 @@ flowchart TB
 
 ## Key decisions
 
-The reasoning behind the structure lives in the ADRs: [`specs/adr/`](../../specs/adr/). The most relevant for these views are ADR-0003 (Clean Architecture), ADR-0004 (LLM port and routing), ADR-0006 (orchestration), ADR-0008 (MCP) and ADR-0011 (human-in-the-loop).
+The reasoning behind the structure lives in the ADRs: [`specs/adr/`](../../specs/adr/). The most relevant for these views are ADR-0003 (Clean Architecture), ADR-0004 (LLM port and routing), ADR-0006 (orchestration), ADR-0008 (MCP), ADR-0011 (human-in-the-loop) and ADR-0012 (TypeScript + Python stack).
