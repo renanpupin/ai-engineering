@@ -1,0 +1,15 @@
+{
+  "name": "@lumen/infrastructure",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Adapters implementing application ports: LLM providers, persistence, retrieval, MCP, telemetry.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@lumen/application": "workspace:*",
+    "@lumen/contracts": "workspace:*",
+    "@lumen/domain": "workspace:*"
+  }
+}

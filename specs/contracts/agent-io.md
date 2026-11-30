@@ -1,15 +1,15 @@
 # Agent I/O Contracts — v1
 
-All agent outputs are structured and validated. Schemas are defined with **Zod** in `packages/contracts` (ADR-0012). Field names below are normative. TypeScript types are inferred from the schemas (`z.infer<typeof Schema>`), and JSON Schema is generated from them for providers' structured-output APIs and for the Python side.
+All agent outputs are structured and validated. Schemas are defined with **Zod** in [`packages/contracts`](../../packages/contracts/src) (ADR-0012), and the code is the normative version of this page. Field names below are normative. TypeScript types are inferred from the schemas (`z.infer<typeof Schema>`), and JSON Schema is generated from them for providers' structured-output APIs and for the Python side.
 
 ## Shared
 
 ```ts
 export const Citation = z.object({
   type: z.enum(["policy", "document"]),
-  policyVersion: z.string().nullable(),
-  sectionId: z.string().nullable(),
-  documentId: z.string().nullable(),
+  policy_version: z.string().nullable(),
+  section_id: z.string().nullable(),
+  document_id: z.string().nullable(),
   page: z.number().int().nullable(),
 });
 ```
@@ -29,7 +29,7 @@ export const ExtractedField = z.object({
 
 export const ExtractionResult = z.object({
   fields: z.array(ExtractedField),
-  documentTypes: z.array(z.string()),
+  document_types: z.array(z.string()),
 });
 ```
 
@@ -39,7 +39,7 @@ Required fields: `annual_revenue`, `ebitda`, `total_debt`, `cash`, `years_in_bus
 
 ```ts
 export const PolicyFinding = z.object({
-  ruleSummary: z.string(),
+  rule_summary: z.string(),
   applies: z.boolean(),
   satisfied: z.boolean().nullable(),
   citations: z.array(Citation).min(1),
@@ -62,10 +62,10 @@ export const FeatureAttribution = z.object({
 });
 
 export const RiskAssessment = z.object({
-  probabilityOfDefault: z.number().min(0).max(1),
-  riskBand: z.enum(["A", "B", "C", "D", "E"]),
-  modelVersion: z.string(),
-  topFactors: z.array(FeatureAttribution),
+  probability_of_default: z.number().min(0).max(1),
+  risk_band: z.enum(["A", "B", "C", "D", "E"]),
+  model_version: z.string(),
+  top_factors: z.array(FeatureAttribution),
   explanation: z.string(),
 });
 ```
@@ -80,7 +80,7 @@ export const Recommendation = z.object({
   findings: PolicyFindings,
   rationale: z.string(),
   citations: z.array(Citation).min(1),
-  escalationReasons: z.array(z.string()),
+  escalation_reasons: z.array(z.string()),
 });
 ```
 
@@ -105,4 +105,9 @@ export const ReviewResult = z.object({
 
 ## Naming across languages
 
-TypeScript uses `camelCase`; JSON on the wire and Python use `snake_case`. The serialization layer maps between them, and contract tests verify the mapping.
+Contracts describe the **wire format**, so field names are `snake_case` in Zod, JSON Schema and Python alike. Domain entities are free to use idiomatic `camelCase`; adapters map between contracts and the domain. This keeps one spelling per field across languages, with no hidden renaming layer.
+
+## Generated artifacts
+
+- `packages/contracts/schemas/*.json`: JSON Schema generated with `pnpm contracts:generate` and committed. A test fails if they are out of date.
+- `packages/contracts/fixtures/*.json`: shared valid and invalid examples. Both the TypeScript and the Python test suites validate them.

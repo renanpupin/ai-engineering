@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "probability_of_default": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "risk_band": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ]
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "top_factors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "feature": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contribution": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature",
+          "contribution"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "explanation": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "probability_of_default",
+    "risk_band",
+    "model_version",
+    "top_factors",
+    "explanation"
+  ],
+  "additionalProperties": false,
+  "$id": "https://lumen.local/contracts/1.0.0/risk-assessment.json",
+  "title": "risk-assessment"
+}

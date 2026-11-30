@@ -1,0 +1,14 @@
+{
+  "name": "@lumen/application",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Use cases, ports and agents. Depends only on domain and contracts (ADR-0003).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@lumen/contracts": "workspace:*",
+    "@lumen/domain": "workspace:*"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "criterion": {
+            "type": "string",
+            "enum": [
+              "groundedness",
+              "citation_validity",
+              "policy_compliance",
+              "completeness",
+              "risk_consistency"
+            ]
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "criterion",
+          "score",
+          "issues"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "accept",
+        "revise",
+        "escalate"
+      ]
+    }
+  },
+  "required": [
+    "scores",
+    "passed",
+    "action"
+  ],
+  "additionalProperties": false,
+  "$id": "https://lumen.local/contracts/1.0.0/review-result.json",
+  "title": "review-result"
+}

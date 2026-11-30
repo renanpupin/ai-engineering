@@ -1,0 +1,18 @@
+{
+  "name": "@lumen/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Public HTTP API (contracts/api.md). Composition root for the request path.",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts"
+  },
+  "dependencies": {
+    "@lumen/application": "workspace:*",
+    "@lumen/contracts": "workspace:*",
+    "@lumen/domain": "workspace:*",
+    "@lumen/infrastructure": "workspace:*",
+    "fastify": "5.12.8"
+  }
+}

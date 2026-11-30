@@ -1,0 +1,16 @@
+{
+  "name": "@lumen/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zod schemas for agent I/O and tools. Source of truth for TypeScript and Python (ADR-0012).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "tsx scripts/generate-json-schema.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

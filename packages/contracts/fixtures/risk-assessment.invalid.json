@@ -1,0 +1,7 @@
+{
+  "probability_of_default": 1.4,
+  "risk_band": "Z",
+  "model_version": "",
+  "top_factors": [],
+  "explanation": "Out-of-range probability and unknown band."
+}

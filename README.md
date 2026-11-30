@@ -205,13 +205,36 @@ Every phase ships something that runs and is documented before it is coded.
 | **7. Observability** | Tracing, cost / latency / quality dashboards, alerting | LLMOps, AIOps |
 | **8. Scale** | Docker, Kubernetes, Terraform, autoscaling, caching, routing, load tests | AI Infrastructure |
 
-**Current status:** Phase 0, specs and documentation.
+**Current status:** Phase 0: specs, architecture, concepts and the project skeleton (domain invariants, contracts, API health check, ML project, CI).
 
 ---
 
-## 6. Planned repository structure
+## 6. Getting started
 
-A monorepo: **TypeScript** for the product, **Python** for machine learning (ADR-0012).
+**Requirements:** Node.js 22+ with pnpm (`corepack enable`), and [uv](https://docs.astral.sh/uv/) for the Python ML project.
+
+```bash
+pnpm install              # TypeScript workspace
+pnpm check                # typecheck + lint + architecture rules + tests
+pnpm dev:api              # API on http://localhost:3000 (GET /health)
+
+cd ml && uv sync          # Python 3.12 environment for ML
+uv run pytest             # ML tests, including cross-language contract tests
+```
+
+| Command | What it does |
+|---|---|
+| `pnpm typecheck` | Strict TypeScript type checking across all packages |
+| `pnpm lint` / `pnpm format` | Biome lint and format check / fix |
+| `pnpm arch` | Enforces Clean Architecture layer rules with dependency-cruiser |
+| `pnpm test` | Vitest: unit, integration and contract tests |
+| `pnpm contracts:generate` | Regenerates JSON Schema from the Zod contracts |
+
+---
+
+## 7. Repository structure (target)
+
+A monorepo: **TypeScript** for the product, **Python** for machine learning (ADR-0012). `prompts/`, `evals/`, `infra/` and the worker, CLI and MCP apps are created in the phase that needs them.
 
 ```
 lumen/
@@ -239,7 +262,7 @@ Unit, integration and contract tests live next to the code they test, in each pa
 
 ---
 
-## 7. Planned stack
+## 8. Planned stack
 
 | Area | TypeScript (product) | Python (ML) |
 |---|---|---|

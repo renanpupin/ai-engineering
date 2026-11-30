@@ -1,0 +1,10 @@
+{
+  "probability_of_default": 0.18,
+  "risk_band": "C",
+  "model_version": "risk-model@3",
+  "top_factors": [
+    { "feature": "debt_service_coverage", "contribution": 0.07 },
+    { "feature": "years_in_business", "contribution": -0.03 }
+  ],
+  "explanation": "Debt service coverage below the policy minimum increases the risk."
+}

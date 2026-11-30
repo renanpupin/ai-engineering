@@ -1,0 +1,10 @@
+{
+  "name": "@lumen/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Entities and business rules. No dependencies by design (ADR-0003).",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

@@ -1,0 +1,7 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+
+# Packages allowed to run install scripts (supply-chain hardening, NFR-SEC05).
+allowBuilds:
+  esbuild: true
