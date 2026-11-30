@@ -211,24 +211,13 @@ Every phase ships something that runs and is documented before it is coded.
 
 ## 6. Getting started
 
-**Requirements:** Node.js 22+ with pnpm (`corepack enable`), and [uv](https://docs.astral.sh/uv/) for the Python ML project.
-
 ```bash
-pnpm install              # TypeScript workspace
-pnpm check                # typecheck + lint + architecture rules + tests
-pnpm dev:api              # API on http://localhost:3000 (GET /health)
-
-cd ml && uv sync          # Python 3.12 environment for ML
-uv run pytest             # ML tests, including cross-language contract tests
+corepack enable && pnpm install && pnpm check   # TypeScript workspace
+pnpm dev:api                                    # API on http://localhost:3000
+cd ml && uv sync && uv run pytest               # Python ML project
 ```
 
-| Command | What it does |
-|---|---|
-| `pnpm typecheck` | Strict TypeScript type checking across all packages |
-| `pnpm lint` / `pnpm format` | Biome lint and format check / fix |
-| `pnpm arch` | Enforces Clean Architecture layer rules with dependency-cruiser |
-| `pnpm test` | Vitest: unit, integration and contract tests |
-| `pnpm contracts:generate` | Regenerates JSON Schema from the Zod contracts |
+All commands (setup, tests, contracts, ML, troubleshooting) are in the **[Development Guide](docs/development.md)**.
 
 ---
 
