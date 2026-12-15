@@ -16,6 +16,10 @@ export interface LLMRequest {
   readonly temperature?: number;
   /** Prompt name and version, recorded with every call (FR-002). */
   readonly promptRef?: string;
+  /** JSON Schema the output must follow. Adapters use native structured output when available. */
+  readonly responseFormat?: { readonly name: string; readonly jsonSchema: Record<string, unknown> };
+  /** Correlation data for logs and traces. */
+  readonly metadata?: { readonly requestId?: string };
 }
 
 export interface TokenUsage {
@@ -25,9 +29,12 @@ export interface TokenUsage {
 
 export interface LLMResponse {
   readonly text: string;
+  readonly provider: string;
   readonly model: string;
   readonly usage: TokenUsage;
   readonly latencyMs: number;
+  /** Estimated cost in USD, set by the metering layer from the versioned price table. */
+  readonly costUsd?: number;
 }
 
 export interface LLMProvider {

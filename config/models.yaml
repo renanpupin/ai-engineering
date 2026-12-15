@@ -1,0 +1,33 @@
+# Which models serve each logical tier (ADR-0004), per profile (ADR-0013).
+# Select a profile with LUMEN_MODEL_PROFILE (default: local).
+# Each tier is an ordered fallback chain of "provider/model". Providers without credentials
+# (e.g. anthropic without ANTHROPIC_API_KEY) are skipped.
+version: 1
+
+timeout_ms: 60000
+retry:
+  max_attempts: 3
+  base_delay_ms: 250
+budget:
+  max_tokens_per_request: 8000
+
+profiles:
+  # Free, offline: `ollama pull llama3.2:3b` (and optionally qwen2.5:7b).
+  local:
+    small:
+      - ollama/llama3.2:3b
+    mid:
+      - ollama/qwen2.5:7b
+      - ollama/llama3.2:3b
+
+  # Hosted Claude models, falling back to local models if the API is unavailable.
+  anthropic:
+    small:
+      - anthropic/claude-haiku-5-5
+      - ollama/llama3.2:3b
+    mid:
+      - anthropic/claude-sonnet-5-5
+      - anthropic/claude-haiku-5-5
+    reasoning:
+      - anthropic/claude-opus-5-5
+      - anthropic/claude-sonnet-5-5

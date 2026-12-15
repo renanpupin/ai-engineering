@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "answer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "covered": {
+      "type": "boolean"
+    },
+    "cited_sections": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "answer",
+    "covered",
+    "cited_sections"
+  ],
+  "additionalProperties": false,
+  "$id": "https://lumen.local/contracts/2.0.0/policy-answer-draft.json",
+  "title": "policy-answer-draft"
+}

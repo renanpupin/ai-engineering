@@ -14,11 +14,13 @@ An ADR records one significant decision: the context, the options considered, th
 | [0004](0004-provider-agnostic-llm-and-model-routing.md) | Provider-agnostic LLM port and model routing | Accepted |
 | [0005](0005-python-fastapi-pydantic.md) | Python, FastAPI and Pydantic | Superseded by 0012 |
 | [0006](0006-agent-orchestration.md) | Agent orchestration framework | Proposed |
-| [0007](0007-vector-store.md) | Vector store | Proposed |
+| [0007](0007-vector-store.md) | Vector store | Accepted (pgvector, see 0014) |
 | [0008](0008-mcp-for-tools.md) | MCP for agent tools | Accepted |
 | [0009](0009-ml-lifecycle-mlflow.md) | MLflow for experiment tracking and model registry | Proposed |
 | [0010](0010-observability-stack.md) | Observability: OpenTelemetry and Langfuse | Proposed |
 | [0011](0011-human-in-the-loop-by-default.md) | Human-in-the-loop by default | Accepted |
 | [0012](0012-hybrid-typescript-python-stack.md) | Hybrid stack: TypeScript for the product, Python for ML | Accepted |
+| [0013](0013-local-first-model-profiles.md) | Local-first model profiles | Accepted |
+| [0014](0014-rag-pipeline-design.md) | RAG pipeline design | Accepted |
 
 Use [`template.md`](template.md) for new ADRs.

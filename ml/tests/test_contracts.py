@@ -19,7 +19,16 @@ def read_fixture(name: str) -> object:
 
 @pytest.mark.parametrize(
     "name",
-    ["extraction-result", "policy-findings", "risk-assessment", "recommendation", "review-result"],
+    [
+        "extraction-result",
+        "policy-answer",
+        "policy-answer-draft",
+        "policy-findings",
+        "risk-assessment",
+        "recommendation",
+        "rerank-result",
+        "review-result",
+    ],
 )
 def test_every_contract_has_a_generated_schema(name: str) -> None:
     schema = load_schema(name)

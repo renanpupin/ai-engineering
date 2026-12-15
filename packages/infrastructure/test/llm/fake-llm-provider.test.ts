@@ -17,6 +17,7 @@ describe("FakeLLMProvider", () => {
 
     expect(response).toEqual({
       text: "echo: hello",
+      provider: "fake",
       model: "fake-small",
       usage: { inputTokens: 2, outputTokens: 3 },
       latencyMs: 0,

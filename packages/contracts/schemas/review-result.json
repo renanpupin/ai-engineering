@@ -55,6 +55,6 @@
     "action"
   ],
   "additionalProperties": false,
-  "$id": "https://lumen.local/contracts/1.0.0/review-result.json",
+  "$id": "https://lumen.local/contracts/2.0.0/review-result.json",
   "title": "review-result"
 }

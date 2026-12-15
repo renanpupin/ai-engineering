@@ -1,0 +1,24 @@
+{"id":"pqa-001","question":"What is the minimum debt service coverage ratio?","expected_sections":["4.2"]}
+{"id":"pqa-002","question":"When must an application with a DSCR of 1.15 be referred to a reviewer?","expected_sections":["4.2"]}
+{"id":"pqa-003","question":"What is the maximum leverage allowed?","expected_sections":["4.3"]}
+{"id":"pqa-004","question":"Can we approve a loan if total debt to EBITDA is 4.0?","expected_sections":["4.3"]}
+{"id":"pqa-005","question":"How many months must a business have been operating to apply?","expected_sections":["3.1"]}
+{"id":"pqa-006","question":"Which sectors are excluded from financing?","expected_sections":["3.2"]}
+{"id":"pqa-007","question":"Can we finance a cryptocurrency exchange?","expected_sections":["3.2"]}
+{"id":"pqa-008","question":"Which financial statements must the applicant provide?","expected_sections":["4.1"]}
+{"id":"pqa-009","question":"How much cash must the applicant hold?","expected_sections":["4.4"]}
+{"id":"pqa-010","question":"What happens if one customer accounts for half of the revenue?","expected_sections":["4.5"]}
+{"id":"pqa-011","question":"What probability of default corresponds to risk band C?","expected_sections":["5.1"]}
+{"id":"pqa-012","question":"What should we do with an application in risk band D?","expected_sections":["5.2"]}
+{"id":"pqa-013","question":"Who must approve a rejection?","expected_sections":["2.2"]}
+{"id":"pqa-014","question":"Can an AI assistant reject an application?","expected_sections":["2.3"]}
+{"id":"pqa-015","question":"What is the maximum loan amount relative to annual revenue?","expected_sections":["6.1"]}
+{"id":"pqa-016","question":"What tenor is allowed for term loans?","expected_sections":["6.2"]}
+{"id":"pqa-017","question":"When is collateral required and how is equipment valued?","expected_sections":["6.3"]}
+{"id":"pqa-018","question":"How long are case files retained?","expected_sections":["7.2"]}
+{"id":"pqa-019","question":"What must the case file contain?","expected_sections":["7.1"]}
+{"id":"pqa-020","question":"Which factors are prohibited in credit decisions?","expected_sections":["8.1"]}
+{"id":"pqa-021","question":"What happens if the disparate impact ratio is outside 0.8 to 1.25?","expected_sections":["8.2"]}
+{"id":"pqa-022","question":"Which loan amounts does this policy cover?","expected_sections":["1"]}
+{"id":"pqa-023","question":"Must the applicant be incorporated in the European Union?","expected_sections":["3.3"]}
+{"id":"pqa-024","question":"Can a reviewer override the analyst's proposed outcome?","expected_sections":["2.2"]}

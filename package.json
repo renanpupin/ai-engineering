@@ -15,7 +15,11 @@
     "test:watch": "vitest",
     "contracts:generate": "pnpm --filter @lumen/contracts generate",
     "check": "pnpm typecheck && pnpm lint && pnpm arch && pnpm test",
-    "dev:api": "pnpm --filter @lumen/api dev"
+    "dev:api": "pnpm --filter @lumen/api dev",
+    "ask": "tsx apps/api/scripts/ask.ts",
+    "db:migrate": "tsx apps/api/scripts/migrate.ts",
+    "ingest:policy": "tsx apps/api/scripts/ingest-policy.ts",
+    "eval:retrieval": "tsx evals/src/run-retrieval-eval.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

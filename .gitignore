@@ -4,6 +4,9 @@ dist/
 coverage/
 *.tsbuildinfo
 
+# Eval run outputs
+evals/reports/
+
 # Python
 .venv/
 __pycache__/

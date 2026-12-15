@@ -1,0 +1,25 @@
+# Retrieval settings (ADR-0014). Defaults are hypotheses to be tuned with EV-01 and EV-03.
+version: 1
+
+embedding:
+  provider: ollama # `ollama pull nomic-embed-text`
+  model: nomic-embed-text
+  dimensions: 768 # must match infra/db/migrations/001_policy_chunks.sql
+  batch_size: 16
+  prefixes: # task prefixes required by nomic-embed-text
+    document: "search_document: "
+    query: "search_query: "
+
+chunking:
+  max_tokens: 400 # section-aware; long sections are split by paragraph
+  overlap_paragraphs: 1 # paragraphs repeated between consecutive chunks of a section
+
+search:
+  candidates_per_retriever: 20 # vector and full-text candidates before fusion
+  rrf_k: 60 # Reciprocal Rank Fusion constant
+  top_k: 5 # chunks placed in the context
+  min_similarity: 0.45 # abstain when the best vector match is below this (FR-012)
+
+rerank:
+  enabled: false # LLM reranker (prompts/retrieval.rerank); compare with EV-01 (M-R04)
+  prompt: retrieval.rerank@1.0.0

@@ -8,9 +8,9 @@ Base path: `/v1`. JSON over HTTPS. Authentication: bearer token (OIDC). Every re
 | `GET` | `/cases/{case_id}` | Analyst, Reviewer, Auditor | Case status, recommendation and decision | FR-033 |
 | `POST` | `/cases/{case_id}/decision` | Reviewer | Approve, reject or override with reason | FR-050 |
 | `POST` | `/cases/{case_id}/feedback` | Analyst | Rate a recommendation | FR-061 |
-| `POST` | `/policy/questions` | Analyst | Ask a policy question; supports streaming | FR-011 |
+| `POST` | `/policy/questions` | Analyst | Ask a policy question (implemented in Phase 1 without retrieval; streaming later) | FR-011 |
 | `GET` | `/audit/cases/{case_id}` | Auditor, Admin | Audit trail of a case | FR-052 |
-| `GET` | `/health`, `/ready` | — | Liveness and readiness | NFR-R01 |
+| `GET` | `/health`, `/ready` | — | Liveness; readiness checks the database and that a policy is ingested (`503` if not) | NFR-R01 |
 
 ## Example — `GET /cases/{case_id}`
 
@@ -30,6 +30,48 @@ Base path: `/v1`. JSON over HTTPS. Authentication: bearer token (OIDC). Every re
 }
 ```
 
+## Example — `POST /policy/questions`
+
+Request (`policy_version` is optional; default is the latest ingested version):
+
+```json
+{ "question": "What is the minimum debt service coverage ratio?" }
+```
+
+Response:
+
+```json
+{
+  "answer": "The minimum DSCR is 1.25. Between 1.10 and 1.25 the application must be referred to a credit reviewer; below 1.10 it must be rejected.",
+  "covered": true,
+  "policy_version": "2026.1",
+  "citations": [
+    { "type": "policy", "policy_version": "2026.1", "section_id": "4.2", "document_id": null, "page": null }
+  ],
+  "sources": [
+    { "section_id": "4.2", "section_title": "Debt service coverage ratio", "score": 0.0328 },
+    { "section_id": "4.3", "section_title": "Leverage", "score": 0.0315 }
+  ],
+  "meta": {
+    "retrieval": { "best_similarity": 0.7412, "chunks_used": 5 },
+    "llm": {
+      "prompt": "policy.answer@2.0.0",
+      "provider": "ollama",
+      "model": "llama3.2:3b",
+      "input_tokens": 1204,
+      "output_tokens": 61,
+      "cost_usd": 0,
+      "latency_ms": 2310,
+      "attempts": 1
+    }
+  }
+}
+```
+
+When the policy does not cover the question, `covered` is `false`, `citations` is empty and the answer says so. If retrieval found nothing relevant, `meta.llm` is `null`: no model was called (FR-012).
+
+Unknown fields in the request body are rejected (`400`), not ignored.
+
 ## Errors
 
 Errors follow RFC 9457 (`application/problem+json`) with `type`, `title`, `status`, `detail` and `trace_id`.
@@ -40,5 +82,6 @@ Errors follow RFC 9457 (`application/problem+json`) with `type`, `title`, `statu
 | `401` / `403` | Not authenticated / not authorized (RBAC) |
 | `409` | Idempotency key reused with a different payload |
 | `422` | Input rejected by guardrails |
-| `429` | Rate limit or budget exceeded |
-| `503` | Dependency unavailable after retries and fallbacks |
+| `429` | Rate limit or token budget exceeded |
+| `502` | The model returned output that does not match the contract, even after repair |
+| `503` | Dependency unavailable after retries and fallbacks, or no policy ingested yet (`policy_not_indexed`) |

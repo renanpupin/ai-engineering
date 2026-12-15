@@ -14,5 +14,9 @@
     "@lumen/domain": "workspace:*",
     "@lumen/infrastructure": "workspace:*",
     "fastify": "5.12.8"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite-pgvector": "0.1.3"
   }
 }

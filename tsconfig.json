@@ -6,6 +6,9 @@
     "packages/*/scripts",
     "apps/*/src",
     "apps/*/test",
+    "apps/*/scripts",
+    "evals/src",
+    "evals/test",
     "vitest.config.ts"
   ]
 }

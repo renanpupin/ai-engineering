@@ -93,6 +93,6 @@
     "covered"
   ],
   "additionalProperties": false,
-  "$id": "https://lumen.local/contracts/1.0.0/policy-findings.json",
+  "$id": "https://lumen.local/contracts/2.0.0/policy-findings.json",
   "title": "policy-findings"
 }

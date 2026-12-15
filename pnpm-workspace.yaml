@@ -1,6 +1,7 @@
 packages:
   - "packages/*"
   - "apps/*"
+  - "evals"
 
 # Packages allowed to run install scripts (supply-chain hardening, NFR-SEC05).
 allowBuilds:

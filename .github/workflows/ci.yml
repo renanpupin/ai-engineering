@@ -33,6 +33,8 @@ jobs:
         run: pnpm arch
       - name: Tests (unit, integration, contract)
         run: pnpm test
+      - name: Retrieval eval gate (EV-01, EV-03, offline)
+        run: pnpm eval:retrieval --offline --gate
 
   python:
     name: Python (ml)

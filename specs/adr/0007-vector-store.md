@@ -1,6 +1,6 @@
 # ADR-0007 — Vector store
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-15, details in [ADR-0014](0014-rag-pipeline-design.md))
 - **Date:** 2026-11-23
 - **Related specs:** FR-010, FR-011, SEC-09
 
@@ -14,7 +14,7 @@ The policy corpus is small. Requirements: hybrid search, metadata filtering (pol
 | Qdrant | Purpose-built, fast filtering, hybrid search | Extra service to operate |
 | Managed service | No ops | Cost, lock-in, harder to run locally |
 
-## Decision (proposed)
+## Decision
 **pgvector** for simplicity, behind a `VectorStore` port. Revisit if corpus size or latency requires a dedicated engine.
 
 ## How we will know

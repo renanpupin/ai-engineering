@@ -1,12 +1,20 @@
 import { buildApp } from "./app";
+import { createServices } from "./container";
+import { loadDotEnv, readEnv } from "./env";
 
-const port = Number(process.env.PORT ?? 3000);
-const host = process.env.HOST ?? "0.0.0.0";
+loadDotEnv();
+const env = readEnv();
 
-const app = buildApp({ logger: true });
+const bootstrap = buildApp({ logger: true });
+const services = await createServices(env, bootstrap.log);
+await bootstrap.close();
+
+const app = buildApp({ logger: true, services });
+app.addHook("onClose", () => services.close());
+app.log.info({ profile: env.modelProfile }, "model profile");
 
 try {
-  await app.listen({ port, host });
+  await app.listen({ port: env.port, host: env.host });
 } catch (error) {
   app.log.error(error);
   process.exit(1);

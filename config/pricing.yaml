@@ -1,0 +1,22 @@
+# Versioned price table used to estimate the cost of each call (FR-003, M-C01).
+# USD per million tokens. Hosted prices are illustrative: check the provider's pricing page
+# and bump `version` when you update them. Local models cost 0 in tokens (hardware not counted).
+version: "2026-12-01"
+currency: USD
+
+models:
+  ollama/llama3.2:3b:
+    input_per_mtok: 0
+    output_per_mtok: 0
+  ollama/qwen2.5:7b:
+    input_per_mtok: 0
+    output_per_mtok: 0
+  anthropic/claude-haiku-5-5:
+    input_per_mtok: 1
+    output_per_mtok: 5
+  anthropic/claude-sonnet-5-5:
+    input_per_mtok: 3
+    output_per_mtok: 15
+  anthropic/claude-opus-5-5:
+    input_per_mtok: 5
+    output_per_mtok: 25

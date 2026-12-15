@@ -205,7 +205,7 @@ Every phase ships something that runs and is documented before it is coded.
 | **7. Observability** | Tracing, cost / latency / quality dashboards, alerting | LLMOps, AIOps |
 | **8. Scale** | Docker, Kubernetes, Terraform, autoscaling, caching, routing, load tests | AI Infrastructure |
 
-**Current status:** Phase 0: specs, architecture, concepts and the project skeleton (domain invariants, contracts, API health check, ML project, CI).
+**Current status:** Phase 2 done: RAG over a versioned synthetic credit policy (pgvector, section-aware chunking, hybrid search with RRF, optional LLM reranker, grounded answers with validated citations, two-layer abstention) and a retrieval eval gated in CI. Phase 1 delivered the tiered LLM gateway. Next: Phase 3 (risk model) or Phase 4 (agents).
 
 ---
 
@@ -213,6 +213,10 @@ Every phase ships something that runs and is documented before it is coded.
 
 ```bash
 corepack enable && pnpm install && pnpm check   # TypeScript workspace
+pnpm eval:retrieval --offline                   # retrieval eval, no Docker or Ollama needed
+docker compose up -d postgres                   # PostgreSQL + pgvector
+pnpm ingest:policy data/policy/credit-policy-2026.1.md
+pnpm ask "What is the minimum DSCR?"            # cited answer through the full stack (needs Ollama)
 pnpm dev:api                                    # API on http://localhost:3000
 cd ml && uv sync && uv run pytest               # Python ML project
 ```
@@ -223,7 +227,7 @@ All commands (setup, tests, contracts, ML, troubleshooting) are in the **[Develo
 
 ## 7. Repository structure (target)
 
-A monorepo: **TypeScript** for the product, **Python** for machine learning (ADR-0012). `prompts/`, `evals/`, `infra/` and the worker, CLI and MCP apps are created in the phase that needs them.
+A monorepo: **TypeScript** for the product, **Python** for machine learning (ADR-0012). The worker, CLI and MCP apps are created in the phase that needs them.
 
 ```
 lumen/
@@ -242,9 +246,12 @@ lumen/
 │   ├── cli/
 │   └── mcp-servers/    # lumen-policy, lumen-docs, lumen-cases
 ├── ml/                 # Python: training, experiment tracking, model server, lumen-risk MCP server
+├── config/             # Model profiles, price table, retrieval settings
+├── data/policy/        # Synthetic credit policy (versioned, numbered sections)
 ├── prompts/            # Versioned prompts and changelog
 ├── evals/              # Golden datasets, judges, regression and security suites
-└── infra/              # Docker, Kubernetes / Helm, Terraform, CI/CD
+├── infra/              # DB migrations; later Docker, Kubernetes / Helm, Terraform
+└── docker-compose.yml  # Local PostgreSQL + pgvector
 ```
 
 Unit, integration and contract tests live next to the code they test, in each package.

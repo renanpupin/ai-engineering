@@ -118,6 +118,6 @@
     "document_types"
   ],
   "additionalProperties": false,
-  "$id": "https://lumen.local/contracts/1.0.0/extraction-result.json",
+  "$id": "https://lumen.local/contracts/2.0.0/extraction-result.json",
   "title": "extraction-result"
 }

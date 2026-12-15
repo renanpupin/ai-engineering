@@ -16,6 +16,7 @@ export class FakeLLMProvider implements LLMProvider {
     const text = this.respond(request);
     return {
       text,
+      provider: "fake",
       model: `fake-${request.tier}`,
       usage: {
         inputTokens: estimateTokens(request.messages.map((m) => m.content).join(" ")),
