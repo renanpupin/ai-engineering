@@ -3,9 +3,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   FilePromptRegistry,
+  loadAgentsConfig,
   loadModelsConfig,
   loadPricing,
   loadRetrievalConfig,
+  loadToolsConfig,
   routesFor,
 } from "../../src";
 
@@ -51,5 +53,40 @@ describe("committed configuration", () => {
     );
 
     expect(migration).toContain(`vector(${config.embedding.dimensions})`);
+  });
+
+  it("config/agents.yaml and config/tools.yaml are valid and reference existing prompts", async () => {
+    const agents = await loadAgentsConfig(join(root, "config", "agents.yaml"));
+    const tools = await loadToolsConfig(join(root, "config", "tools.yaml"));
+    const prompts = new FilePromptRegistry(join(root, "prompts"));
+
+    expect(Object.keys(tools.servers)).toContain("lumen-risk");
+    for (const ref of Object.values(agents.prompts)) {
+      await expect(prompts.get(ref)).resolves.toBeDefined();
+    }
+  });
+
+  it.each([
+    ["agents.plan@1.0.0", ["available_agents", "application_summary"]],
+    ["document.extract@1.0.0", ["required_fields", "documents"]],
+    ["policy.findings@1.0.0", ["application_profile", "policy_version", "policy_context"]],
+    [
+      "decision.synthesize@1.0.0",
+      [
+        "application_summary",
+        "extraction_summary",
+        "risk_summary",
+        "policy_version",
+        "policy_findings",
+      ],
+    ],
+    ["review.judge@1.0.0", ["recommendation", "evidence"]],
+  ])("prompt %s uses exactly the variables its agent provides", async (ref, variables) => {
+    const template = await new FilePromptRegistry(join(root, "prompts")).get(ref);
+    const used = [...`${template.system}\n${template.user}`.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map(
+      (m) => m[1],
+    );
+
+    expect(new Set(used)).toEqual(new Set(variables));
   });
 });

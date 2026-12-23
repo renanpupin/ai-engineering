@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
-import type { LLMProvider } from "@lumen/application";
+import type { LLMProvider, ToolGateway } from "@lumen/application";
 import { HashingEmbedder, type SqlClient } from "@lumen/infrastructure";
 import { createServices } from "../../src/container";
 import { REPO_ROOT, readEnv } from "../../src/env";
@@ -26,12 +26,16 @@ export async function pgliteClient(): Promise<SqlClient> {
 }
 
 /** Real wiring with an in-process database, offline embeddings and a fake model. */
-export async function testServices(llm: LLMProvider, options: { ingest?: boolean } = {}) {
+export async function testServices(
+  llm: LLMProvider,
+  options: { ingest?: boolean; tools?: ToolGateway } = {},
+) {
   const services = await createServices(readEnv({}), silentLogger, {
     llm,
     db: await pgliteClient(),
     embedder: new HashingEmbedder(768),
     retrieval: { minSimilarity: 0.1 },
+    tools: options.tools ?? { call: () => Promise.reject(new Error("no tools in this test")) },
   });
   if (options.ingest ?? true) {
     const markdown = readFileSync(

@@ -1,0 +1,24 @@
+{
+  "applicant": { "business_name": "Moda Viva Srl", "sector": "Clothing retail", "country": "IT" },
+  "requested_amount": 150000,
+  "term_months": 60,
+  "purpose": "Refinancing of short-term supplier debt",
+  "documents": [
+    {
+      "type": "company_profile",
+      "content": "Moda Viva Srl runs three clothing stores in Turin, Italy, and has been operating for 5 years. No customer represents more than 1% of revenue (retail); largest customer share: 1%."
+    },
+    {
+      "type": "income_statement",
+      "content": "Income statement FY2025 (EUR). Revenue: EUR 1,100,000. EBITDA: EUR 95,000. Net loss: EUR -40,000."
+    },
+    {
+      "type": "balance_sheet",
+      "content": "Balance sheet at 31 December 2025 (EUR). Cash: EUR 35,000. Inventory: EUR 300,000. Total debt: EUR 520,000."
+    },
+    {
+      "type": "bank_statement",
+      "content": "Bank statements July–December 2026. Average monthly operating expenses: EUR 85,000. Monthly loan repayments including the requested loan: EUR 8,500."
+    }
+  ]
+}

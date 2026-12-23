@@ -7,7 +7,7 @@
 | AG-01 | Orchestrator | Plan-and-execute + ReAct | Mid | Coordinates; cannot issue final adverse decisions |
 | AG-02 | Document | Few-shot structured extraction, multimodal | Mid (vision) | Read-only |
 | AG-03 | Policy | RAG with reranking, CoT | Small → Mid | Read-only |
-| AG-04 | Risk | Tool use (MCP), zero-shot explanation | Small | Read-only |
+| AG-04 | Risk | Tool use (MCP), no LLM | — | Read-only |
 | AG-05 | Reviewer | LLM-as-a-judge with rubric | Mid / reasoning | Can block or request revision |
 
 Model tiers are logical. The concrete model for each tier is configuration, chosen by evals and cost (see ADR-0004 and `NFR-C04`).
@@ -27,7 +27,7 @@ Model tiers are logical. The concrete model for each tier is configuration, chos
 
 | Field | Specification |
 |---|---|
-| **Role** | Plans and coordinates the case; assembles the recommendation |
+| **Role** | Plans and coordinates the case; synthesizes the recommendation (`decision.synthesize`, Chain-of-Thought) |
 | **Input** | `Case` with application and document references |
 | **Output** | `Plan`, then `Recommendation` |
 | **Tools** | `call_agent(document|policy|risk|reviewer)`, `read_memory`, `write_case_memory`, `escalate` |
@@ -66,7 +66,7 @@ Model tiers are logical. The concrete model for each tier is configuration, chos
 | **Input** | Normalized features from the extraction |
 | **Output** | `RiskAssessment` + plain-language explanation |
 | **Tools** | `score_application` (MCP), `explain_score` (MCP) |
-| **Technique** | Tool use; zero-shot explanation grounded in feature attributions |
+| **Technique** | Tool use only (ADR-0016): the risk model computes the score; the synthesis step explains it from the returned attributions |
 | **Failure modes** | Explaining factors the model did not use → explanation must reference only returned attributions |
 
 ## AG-05 — Reviewer agent (AI judge)

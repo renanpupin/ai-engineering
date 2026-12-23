@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "approve",
+        "reject",
+        "refer"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cited_sections": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "outcome",
+    "confidence",
+    "rationale",
+    "cited_sections"
+  ],
+  "additionalProperties": false,
+  "$id": "https://lumen.local/contracts/2.1.0/recommendation-draft.json",
+  "title": "recommendation-draft"
+}

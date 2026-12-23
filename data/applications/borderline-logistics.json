@@ -1,0 +1,28 @@
+{
+  "applicant": {
+    "business_name": "Rota Norte Transportes SL",
+    "sector": "Road freight",
+    "country": "ES"
+  },
+  "requested_amount": 90000,
+  "term_months": 36,
+  "purpose": "Replacement of two delivery trucks",
+  "documents": [
+    {
+      "type": "company_profile",
+      "content": "Rota Norte Transportes SL is a road freight company in Vigo, Spain, founded in 2019 (7 years in business). Its largest customer, a manufacturer of auto parts, accounts for 45% of annual revenue."
+    },
+    {
+      "type": "income_statement",
+      "content": "Income statement FY2025 (EUR). Revenue: EUR 1,600,000. EBITDA: EUR 210,000. Net income: EUR 60,000."
+    },
+    {
+      "type": "balance_sheet",
+      "content": "Balance sheet at 31 December 2025 (EUR). Cash: EUR 150,000. Vehicles: EUR 700,000. Total debt: EUR 650,000."
+    },
+    {
+      "type": "bank_statement",
+      "content": "Bank statements July–December 2026. Average monthly operating expenses: EUR 115,000. Monthly loan repayments including the requested loan: EUR 15,000."
+    }
+  ]
+}

@@ -1,3 +1,9 @@
+export {
+  AgentsConfig,
+  loadAgentsConfig,
+  loadToolsConfig,
+  ToolsConfig,
+} from "./config/agents-config";
 export { loadModelsConfig, ModelsConfig, routesFor } from "./config/models-config";
 export { loadPricing, PricingConfig } from "./config/pricing-config";
 export {
@@ -7,6 +13,7 @@ export {
   retrievalSettings,
 } from "./config/retrieval-config";
 export { runMigrations } from "./db/migrations";
+export { PgCaseRepository } from "./db/pg-case-repository";
 export { createPgClient } from "./db/pg-client";
 export { PgPolicyIndex } from "./db/pg-policy-index";
 export { type SqlClient, type SqlQueryable, toVectorLiteral } from "./db/sql-client";
@@ -26,3 +33,4 @@ export { withRetry } from "./llm/retry";
 export { TokenBudgetGuard } from "./llm/token-budget";
 export { FilePromptRegistry } from "./prompts/file-prompt-registry";
 export { LLMReranker } from "./rerank/llm-reranker";
+export { type McpServerConfig, McpToolGateway } from "./tools/mcp-tool-gateway";

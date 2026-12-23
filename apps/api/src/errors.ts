@@ -2,6 +2,9 @@ import {
   AllModelsFailedError,
   ApplicationError,
   BudgetExceededError,
+  CaseNotFoundError,
+  IdempotencyConflictError,
+  InvalidSubmissionError,
   PolicyNotIndexedError,
   StructuredOutputError,
 } from "@lumen/application";
@@ -18,6 +21,10 @@ function problemFor(error: unknown): Problem {
   if (error instanceof AllModelsFailedError) return { status: 503, title: "Model unavailable" };
   if (error instanceof StructuredOutputError) return { status: 502, title: "Invalid model output" };
   if (error instanceof PolicyNotIndexedError) return { status: 503, title: "Policy not indexed" };
+  if (error instanceof InvalidSubmissionError) return { status: 400, title: "Invalid application" };
+  if (error instanceof IdempotencyConflictError)
+    return { status: 409, title: "Idempotency conflict" };
+  if (error instanceof CaseNotFoundError) return { status: 404, title: "Case not found" };
   const fastifyError = error as FastifyError;
   if (fastifyError.validation) return { status: 400, title: "Invalid request" };
   return { status: 500, title: "Internal error" };

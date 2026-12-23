@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import type { Services } from "./container";
 import { registerErrorHandler } from "./errors";
+import { registerCaseRoutes } from "./routes/cases";
 import { registerPolicyRoutes } from "./routes/policy";
 
 export interface AppOptions {
@@ -28,7 +29,10 @@ export function buildApp(options: AppOptions = {}): FastifyInstance {
     return reply.status(ready ? 200 : 503).send({ status: ready ? "ready" : "not_ready", checks });
   });
 
-  if (options.services) registerPolicyRoutes(app, options.services);
+  if (options.services) {
+    registerPolicyRoutes(app, options.services);
+    registerCaseRoutes(app, options.services);
+  }
 
   return app;
 }

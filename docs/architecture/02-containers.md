@@ -11,7 +11,7 @@ flowchart LR
 
     subgraph Lumen
         API["<b>API</b><br/>Fastify · TS<br/>auth, RBAC, guardrails,<br/>case submission"]
-        Q[["<b>Queue</b><br/>Redis Streams"]]
+        Q[["<b>Queue</b><br/>cases table<br/>SKIP LOCKED"]]
         WK["<b>Agent workers</b><br/>orchestrator + agents"]
         RT["<b>LLM gateway</b><br/>router, budgets,<br/>semantic cache"]
 
@@ -58,7 +58,7 @@ flowchart LR
 | Container | Technology | Responsibility | Scales by |
 |---|---|---|---|
 | API | TypeScript · Fastify | Auth, RBAC, input guardrails, idempotent submission, reads | Replicas (stateless) |
-| Queue | Redis Streams | Decouple submission from processing; backpressure | — |
+| Queue | PostgreSQL `cases` table, `FOR UPDATE SKIP LOCKED` (ADR-0016) | Decouple submission from processing; backpressure | — |
 | Agent workers | TypeScript | Run the orchestrator and agents per case | Replicas on queue depth |
 | LLM gateway | TypeScript module or service | Tier routing, fallback, token budgets, cost tracking, semantic cache | Replicas |
 | MCP servers | MCP TypeScript SDK; `lumen-risk` with MCP Python SDK | Expose policy search, risk scoring, document parsing, case actions | Replicas |

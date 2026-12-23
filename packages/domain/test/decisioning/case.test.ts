@@ -132,3 +132,17 @@ describe("Case decisions", () => {
     });
   });
 });
+
+describe("Case snapshots", () => {
+  it("round-trips through a snapshot and keeps enforcing invariants", () => {
+    const kase = aProcessingCase();
+    kase.complete(aRecommendation({ outcome: "reject" }), ["outcome_requires_human"]);
+
+    const restored = Case.rehydrate(JSON.parse(JSON.stringify(kase.toSnapshot())));
+
+    expect(restored.toSnapshot()).toEqual(kase.toSnapshot());
+    expect(() => restored.decide({ outcome: "reject", actor: analyst })).toThrow(
+      HumanApprovalRequired,
+    );
+  });
+});

@@ -77,6 +77,28 @@ Environment variables for the API: `PORT` (default `3000`), `HOST` (default `0.0
 | `pnpm eval:retrieval` | Same eval against your database and the embedder in `config/retrieval.yaml` (ingest first) |
 | `pnpm eval:retrieval --gate` | Exits with an error when a metric misses its target in `specs/metrics.md` |
 
+## 4b. Agent workflow (cases)
+
+Needs the database with the policy ingested, Ollama, and a promoted risk model (`cd ml && uv run python -m lumen_ml.train && uv run python -m lumen_ml.promote --version 1 --approved-by "$USER"`).
+
+| Command | What it does |
+|---|---|
+| `pnpm case:demo data/applications/strong-bakery.json` | Submits an application and runs the agents immediately; prints the case with plan, steps, tokens and cost |
+| `pnpm dev:worker` | Worker that processes received cases from the queue (run alongside `pnpm dev:api`) |
+
+```bash
+curl -s -X POST http://localhost:3000/v1/cases \
+  -H 'content-type: application/json' -H "idempotency-key: $(uuidgen)" \
+  --data @data/applications/borderline-logistics.json
+curl -s http://localhost:3000/v1/cases/<case_id>
+```
+
+| File | What to change there |
+|---|---|
+| `config/agents.yaml` | Step and token limits per case, escalation rules, agent prompt versions, worker polling |
+| `config/tools.yaml` | MCP servers the agents use (`lumen-risk` over stdio or HTTP) |
+| `data/applications/*.json` | Synthetic applications (approve, refer, reject profiles) |
+
 ```bash
 curl -s -X POST http://localhost:3000/v1/policy/questions \
   -H 'content-type: application/json' \
@@ -122,23 +144,42 @@ After changing a contract:
 
 ## 6. Python (ML)
 
-Run from `ml/`.
+Run from `ml/`. Configuration: `config/risk-model.yaml` (data size, candidates, gates).
 
 | Command | What it does |
 |---|---|
-| `uv sync` | Create or update `.venv` with Python 3.12 and dev tools |
-| `uv run pytest` | Tests, including cross-language contract tests |
-| `uv run ruff check .` | Lint |
-| `uv run ruff format .` | Format (`--check` to verify only) |
+| `uv sync` | Create or update `.venv` with Python 3.12 and all ML dependencies |
+| `uv run python -m lumen_ml.train` | Generate the synthetic dataset, train candidates, evaluate quality and fairness, register the model as `candidate` if every gate passes |
+| `uv run python -m lumen_ml.train --rows 5000` | Faster training run |
+| `uv run python -m lumen_ml.promote --version <n> --approved-by <name>` | Human-approved promotion: moves the `production` alias to a version that passed the gates |
+| `uv run mlflow ui --backend-store-uri sqlite:///mlflow.db` | MLflow UI on http://localhost:5000: runs, metrics, reports, registered versions |
+| `uv run uvicorn lumen_ml.serving.model_server:create_app_from_env --factory --port 8010` | HTTP model server (`POST /v1/score`, `POST /v1/explain`, `GET /health`) |
+| `uv run python -m lumen_ml.serving.mcp_risk` | `lumen-risk` MCP server over stdio (`--transport streamable-http` for HTTP) |
+| `uv run python -m lumen_ml.gen_contracts` | Regenerate the Pydantic contract models after `pnpm contracts:generate` |
+| `uv run pytest` | Tests: features, bands, metrics, training, registry, promotion, scorer, servers, contracts |
+| `uv run ruff check . && uv run ruff format .` | Lint and format |
 | `uv run mypy` | Strict type checking |
-| `uv add <package>` | Add a runtime dependency |
-| `uv add --dev <package>` | Add a development dependency |
+| `uv add <package>` / `uv add --dev <package>` | Add a dependency |
+
+First run, end to end:
+
+```bash
+cd ml
+uv run python -m lumen_ml.train                                  # prints metrics, gates and the registered version
+uv run python -m lumen_ml.promote --version 1 --approved-by "$USER"
+curl -s -X POST http://localhost:8010/v1/score -H 'content-type: application/json' -d '{"features":
+  {"annual_revenue":1500000,"ebitda":150000,"total_debt":600000,"cash":90000,
+   "monthly_operating_expenses":110000,"monthly_debt_service":14000,
+   "years_in_business":6,"top_customer_share":0.45}}'                # with the model server running
+```
+
+Environment for the servers: `MLFLOW_TRACKING_URI` (default `sqlite:///ml/mlflow.db`), `LUMEN_RISK_MODEL_ALIAS` (default `production`). MLflow data (`ml/mlflow.db`, `ml/mlartifacts/`) is local and git-ignored.
 
 ## 7. Before opening a pull request
 
 ```bash
 pnpm format && pnpm check
-cd ml && uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest
+cd ml && uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest && uv run python -m lumen_ml.gen_contracts --check
 ```
 
 ## 8. Troubleshooting
@@ -150,6 +191,9 @@ cd ml && uv run ruff format . && uv run ruff check . && uv run mypy && uv run py
 | `missing-tsc-transpiler` from `pnpm arch` | dependency-cruiser does not support TypeScript 7.0; keep `typescript` on 6.x until 7.1 |
 | `pnpm: command not found` | Run `corepack enable` |
 | Python version errors | `uv python install 3.12 && uv sync` |
+| `Gates failed: model not registered` | A metric missed its gate in `config/risk-model.yaml`; the printed `gates` show which. Inspect the run in the MLflow UI |
+| `Registered model alias production not found` | No version was promoted yet: `uv run python -m lumen_ml.promote --version <n> --approved-by <name>` |
+| `contracts_models.py is out of date` | `pnpm contracts:generate`, then `cd ml && uv run python -m lumen_ml.gen_contracts` |
 | `AllModelsFailedError ... ollama/... (unavailable)` | Ollama is not running or not reachable: `ollama serve`, check `OLLAMA_BASE_URL` |
 | `AllModelsFailedError ... (invalid_request)` with Ollama | The model is not pulled: `ollama pull <model>` |
 | API returns `502 structured_output_invalid` | The model did not return valid JSON twice; try a larger model (`mid` tier or the `anthropic` profile) |
@@ -157,4 +201,6 @@ cd ml && uv run ruff format . && uv run ruff check . && uv run mypy && uv run py
 | `ECONNREFUSED 127.0.0.1:5432` | Start the database: `docker compose up -d postgres` |
 | `503 policy_not_indexed` / `/ready` says "no policy ingested" | `pnpm ingest:policy data/policy/credit-policy-2026.1.md` |
 | Every question answers "not covered" | `min_similarity` in `config/retrieval.yaml` is too high for your embedding model; check `best_similarity` in the response and run `pnpm eval:retrieval --min-similarity <n>` |
+| Case ends `awaiting_review` with `processing_failed` | Open `steps` in the case: the failed step has the error (e.g. risk tool unavailable, budget exceeded) |
+| `lumen-risk ... unavailable` | Train and promote the model (`cd ml && uv run python -m lumen_ml.train`, then `promote`); check `config/tools.yaml` |
 | `returned N dimensions; config expects 768` | The embedding model does not match `config/retrieval.yaml` and the migration; change both and re-ingest |

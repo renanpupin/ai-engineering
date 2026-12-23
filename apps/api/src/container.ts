@@ -1,11 +1,17 @@
+import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import {
   AnswerPolicyQuestion,
+  type CaseRepository,
   type EmbeddingProvider,
   IngestPolicy,
   type LLMProvider,
+  Orchestrator,
   PolicyRetriever,
+  ProcessCase,
   type RetrievalSettings,
+  SubmitCase,
+  type ToolGateway,
 } from "@lumen/application";
 import {
   chunkingSettings,
@@ -15,15 +21,19 @@ import {
   FilePromptRegistry,
   LLMReranker,
   type Logger,
+  loadAgentsConfig,
   loadModelsConfig,
   loadPricing,
   loadRetrievalConfig,
+  loadToolsConfig,
+  McpToolGateway,
+  PgCaseRepository,
   PgPolicyIndex,
   retrievalSettings,
   runMigrations,
   type SqlClient,
 } from "@lumen/infrastructure";
-import type { Env } from "./env";
+import { type Env, REPO_ROOT } from "./env";
 
 export interface Readiness {
   readonly ready: boolean;
@@ -34,6 +44,10 @@ export interface Services {
   readonly answerPolicyQuestion: AnswerPolicyQuestion;
   readonly ingestPolicy: IngestPolicy;
   readonly retriever: PolicyRetriever;
+  readonly cases: CaseRepository;
+  readonly submitCase: SubmitCase;
+  readonly processCase: ProcessCase;
+  readonly workerPollIntervalMs: number;
   readiness(): Promise<Readiness>;
   close(): Promise<void>;
 }
@@ -44,6 +58,7 @@ export interface Overrides {
   readonly db?: SqlClient;
   readonly embedder?: EmbeddingProvider;
   readonly retrieval?: Partial<RetrievalSettings>;
+  readonly tools?: ToolGateway;
 }
 
 /** Composition root: the only place that knows which adapters implement which ports. */
@@ -53,6 +68,7 @@ export async function createServices(
   overrides: Overrides = {},
 ): Promise<Services> {
   const retrievalConfig = await loadRetrievalConfig(join(env.configDir, "retrieval.yaml"));
+  const agentsConfig = await loadAgentsConfig(join(env.configDir, "agents.yaml"));
   const prompts = new FilePromptRegistry(env.promptsDir);
 
   const llm =
@@ -81,8 +97,32 @@ export async function createServices(
       : {}),
   });
 
+  const mcp = overrides.tools ? undefined : await createToolGateway(env);
+  const tools = overrides.tools ?? (mcp as ToolGateway);
+  const cases = new PgCaseRepository(db, agentsConfig.worker.lease_minutes);
+  const orchestrator = new Orchestrator({
+    llm,
+    prompts,
+    promptRefs: agentsConfig.prompts,
+    retriever,
+    tools,
+    escalation: {
+      version: agentsConfig.escalation.version,
+      minConfidence: agentsConfig.escalation.min_confidence,
+      maxAutoAmount: agentsConfig.escalation.max_auto_amount,
+    },
+    limits: {
+      maxSteps: agentsConfig.limits.max_steps,
+      maxTokensPerCase: agentsConfig.limits.max_tokens_per_case,
+    },
+  });
+
   return {
     retriever,
+    cases,
+    submitCase: new SubmitCase({ repo: cases, newId: () => `case_${randomUUID()}` }),
+    processCase: new ProcessCase({ repo: cases, orchestrator }),
+    workerPollIntervalMs: agentsConfig.worker.poll_interval_ms,
     answerPolicyQuestion: new AnswerPolicyQuestion({
       llm,
       prompts,
@@ -106,6 +146,20 @@ export async function createServices(
       }
       return { ready: Object.values(checks).every((c) => c === "ok"), checks };
     },
-    close: () => db.close(),
+    async close() {
+      await mcp?.close();
+      await db.close();
+    },
   };
+}
+
+async function createToolGateway(env: Env): Promise<McpToolGateway> {
+  const config = await loadToolsConfig(join(env.configDir, "tools.yaml"));
+  const servers = Object.fromEntries(
+    Object.entries(config.servers).map(([name, server]) => [
+      name,
+      server.transport === "stdio" ? { ...server, cwd: REPO_ROOT } : server,
+    ]),
+  );
+  return new McpToolGateway(servers, { timeoutMs: config.timeout_ms });
 }

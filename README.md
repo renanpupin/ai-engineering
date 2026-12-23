@@ -205,7 +205,7 @@ Every phase ships something that runs and is documented before it is coded.
 | **7. Observability** | Tracing, cost / latency / quality dashboards, alerting | LLMOps, AIOps |
 | **8. Scale** | Docker, Kubernetes, Terraform, autoscaling, caching, routing, load tests | AI Infrastructure |
 
-**Current status:** Phase 2 done: RAG over a versioned synthetic credit policy (pgvector, section-aware chunking, hybrid search with RRF, optional LLM reranker, grounded answers with validated citations, two-layer abstention) and a retrieval eval gated in CI. Phase 1 delivered the tiered LLM gateway. Next: Phase 3 (risk model) or Phase 4 (agents).
+**Current status:** Phase 4 done: multi-agent case workflow (validated plan, document extraction with quote checks, policy findings over RAG, risk scoring via the `lumen-risk` MCP server, synthesis with Chain-of-Thought, rubric judge with one revision, escalation rules), PostgreSQL work queue, `POST/GET /v1/cases` and a worker. Phases 1–3 delivered the LLM gateway, RAG and the risk model. Next: Phase 5 (quality: evals and judge calibration).
 
 ---
 
@@ -217,8 +217,10 @@ pnpm eval:retrieval --offline                   # retrieval eval, no Docker or O
 docker compose up -d postgres                   # PostgreSQL + pgvector
 pnpm ingest:policy data/policy/credit-policy-2026.1.md
 pnpm ask "What is the minimum DSCR?"            # cited answer through the full stack (needs Ollama)
+pnpm case:demo data/applications/strong-bakery.json  # full agent workflow (needs Ollama + trained model)
 pnpm dev:api                                    # API on http://localhost:3000
 cd ml && uv sync && uv run pytest               # Python ML project
+uv run python -m lumen_ml.train                 # train, evaluate, register the risk model
 ```
 
 All commands (setup, tests, contracts, ML, troubleshooting) are in the **[Development Guide](docs/development.md)**.
@@ -227,7 +229,7 @@ All commands (setup, tests, contracts, ML, troubleshooting) are in the **[Develo
 
 ## 7. Repository structure (target)
 
-A monorepo: **TypeScript** for the product, **Python** for machine learning (ADR-0012). The worker, CLI and MCP apps are created in the phase that needs them.
+A monorepo: **TypeScript** for the product, **Python** for machine learning (ADR-0012). The agent worker runs from `apps/api` (`pnpm dev:worker`); the CLI and the TypeScript MCP servers (`lumen-policy`, `lumen-docs`, `lumen-cases`) arrive in later phases.
 
 ```
 lumen/
@@ -242,12 +244,12 @@ lumen/
 │   └── infrastructure/ # Adapters: LLM providers, vector DB, MCP client, guardrails, telemetry
 ├── apps/               # TypeScript deployables
 │   ├── api/            # Fastify API
-│   ├── worker/         # Agent runtime
 │   ├── cli/
 │   └── mcp-servers/    # lumen-policy, lumen-docs, lumen-cases
-├── ml/                 # Python: training, experiment tracking, model server, lumen-risk MCP server
+├── ml/                 # Python: synthetic data, training, MLflow registry, model server, lumen-risk MCP server
 ├── config/             # Model profiles, price table, retrieval settings
 ├── data/policy/        # Synthetic credit policy (versioned, numbered sections)
+├── data/applications/  # Synthetic loan applications (approve, refer, reject)
 ├── prompts/            # Versioned prompts and changelog
 ├── evals/              # Golden datasets, judges, regression and security suites
 ├── infra/              # DB migrations; later Docker, Kubernetes / Helm, Terraform

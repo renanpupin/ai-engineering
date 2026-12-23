@@ -1,0 +1,14 @@
+# MCP servers the agents can use (ADR-0008, contracts/mcp-tools.md). Paths are relative to the
+# repository root. Each agent only gets the tools on its allowlist (SEC-04).
+version: 1
+timeout_ms: 30000
+
+servers:
+  lumen-risk:
+    transport: stdio
+    command: uv
+    args: [run, --directory, ml, python, -m, lumen_ml.serving.mcp_risk]
+  # Alternative: run `uv run python -m lumen_ml.serving.mcp_risk --transport streamable-http`
+  # and use:
+  #   transport: http
+  #   url: http://localhost:8000/mcp

@@ -1,0 +1,28 @@
+{
+  "applicant": {
+    "business_name": "Forno Aurora Lda",
+    "sector": "Food manufacturing",
+    "country": "PT"
+  },
+  "requested_amount": 120000,
+  "term_months": 48,
+  "purpose": "New oven line to increase wholesale production",
+  "documents": [
+    {
+      "type": "company_profile",
+      "content": "Forno Aurora Lda is an industrial bakery in Porto, Portugal, operating since 2016 (10 years in business). It supplies supermarkets and cafés. The largest customer, a regional supermarket chain, represents 22% of annual revenue."
+    },
+    {
+      "type": "income_statement",
+      "content": "Income statement FY2025 (EUR). Revenue: EUR 2,400,000. Cost of goods sold: EUR 1,450,000. Operating expenses: EUR 590,000. EBITDA: EUR 360,000. Net income: EUR 190,000."
+    },
+    {
+      "type": "balance_sheet",
+      "content": "Balance sheet at 31 December 2025 (EUR). Cash and cash equivalents: EUR 260,000. Receivables: EUR 180,000. Equipment: EUR 640,000. Total debt: EUR 900,000. Equity: EUR 520,000."
+    },
+    {
+      "type": "bank_statement",
+      "content": "Bank statements July–December 2026. Average monthly operating expenses paid: EUR 170,000. Monthly loan repayments (principal and interest, including the requested loan): EUR 18,000."
+    }
+  ]
+}

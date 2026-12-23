@@ -33,7 +33,9 @@ export const ExtractionResult = z.object({
 });
 ```
 
-Required fields: `annual_revenue`, `ebitda`, `total_debt`, `cash`, `years_in_business`, `monthly_debt_service`.
+Required fields (the risk model's raw features): `annual_revenue`, `ebitda`, `total_debt`, `cash`, `monthly_operating_expenses`, `monthly_debt_service`, `years_in_business`, `top_customer_share`.
+
+The model returns an `ExtractionDraft` with a verbatim `source_quote` per value; values that cannot be found in their quote become `low_confidence` (ADR-0016).
 
 ## PolicyFindings (AG-03)
 
@@ -106,6 +108,10 @@ export const ReviewResult = z.object({
 ## Naming across languages
 
 Contracts describe the **wire format**, so field names are `snake_case` in Zod, JSON Schema and Python alike. Domain entities are free to use idiomatic `camelCase`; adapters map between contracts and the domain. This keeps one spelling per field across languages, with no hidden renaming layer.
+
+## Model drafts
+
+Agents' models return drafts, defined in `packages/contracts/src/drafts.ts` and `plan.ts`: `PlanDraft`, `ExtractionDraft`, `PolicyFindingsDraft`, `RecommendationDraft`. Drafts carry section ids and quotes; the application turns them into the contracts above after checking them against the evidence.
 
 ## Generated artifacts
 

@@ -19,6 +19,15 @@ export interface Decision {
   readonly overridesRecommendation: boolean;
 }
 
+/** Plain data form of a case, for persistence. Rehydration restores the same invariants. */
+export interface CaseSnapshot {
+  readonly id: string;
+  readonly status: CaseStatus;
+  readonly recommendation: Recommendation | null;
+  readonly escalationReasons: readonly string[];
+  readonly decision: Decision | null;
+}
+
 export class InvalidTransition extends DomainError {
   readonly code = "invalid_transition";
 }
@@ -54,6 +63,25 @@ export class Case {
 
   static receive(id: string): Case {
     return new Case(id);
+  }
+
+  static rehydrate(snapshot: CaseSnapshot): Case {
+    const kase = new Case(snapshot.id);
+    kase._status = snapshot.status;
+    kase._recommendation = snapshot.recommendation;
+    kase._escalationReasons = [...snapshot.escalationReasons];
+    kase._decision = snapshot.decision;
+    return kase;
+  }
+
+  toSnapshot(): CaseSnapshot {
+    return {
+      id: this.id,
+      status: this._status,
+      recommendation: this._recommendation,
+      escalationReasons: [...this._escalationReasons],
+      decision: this._decision,
+    };
   }
 
   get status(): CaseStatus {

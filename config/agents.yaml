@@ -1,0 +1,23 @@
+# Multi-agent case workflow (Phase 4, ADR-0016).
+version: 1
+
+limits:
+  max_steps: 12 # AG-01: hard cap on workflow steps per case
+  max_tokens_per_case: 60000 # NFR-C01: stop and escalate beyond this
+
+# Escalation rules (security-governance.md §4). max_auto_amount follows policy 2.2.
+escalation:
+  version: "1.0.0"
+  min_confidence: 0.75
+  max_auto_amount: 150000
+
+prompts:
+  plan: agents.plan@1.0.0
+  extract: document.extract@1.0.0
+  findings: policy.findings@1.0.0
+  synthesize: decision.synthesize@1.0.0
+  review: review.judge@1.0.0
+
+worker:
+  poll_interval_ms: 2000
+  lease_minutes: 10 # a claimed case not finished in this time can be claimed again

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { CONTRACTS, type ContractName } from "./registry";
 import type { Validator } from "./validator";
 
-export const CONTRACTS_VERSION = "2.0.0";
+export const CONTRACTS_VERSION = "2.1.0";
 
 /** Deterministic JSON Schema for a contract, as committed in `schemas/`. */
 export function toJsonSchema(name: ContractName): Record<string, unknown> {

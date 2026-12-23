@@ -240,6 +240,6 @@
     "escalation_reasons"
   ],
   "additionalProperties": false,
-  "$id": "https://lumen.local/contracts/2.0.0/recommendation.json",
+  "$id": "https://lumen.local/contracts/2.1.0/recommendation.json",
   "title": "recommendation"
 }

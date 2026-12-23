@@ -4,8 +4,8 @@ Base path: `/v1`. JSON over HTTPS. Authentication: bearer token (OIDC). Every re
 
 | Method | Path | Role | Description | Spec |
 |---|---|---|---|---|
-| `POST` | `/cases` | Analyst | Submit an application with documents. Header `Idempotency-Key` required. Returns `202` with `case_id` | FR-030 |
-| `GET` | `/cases/{case_id}` | Analyst, Reviewer, Auditor | Case status, recommendation and decision | FR-033 |
+| `POST` | `/cases` | Analyst | Submit a `CaseSubmission`. Header `Idempotency-Key` required. `202` with `case_id` and `Location`; `200` for a repeated key and payload; `409` for a repeated key with a different payload | FR-030 |
+| `GET` | `/cases/{case_id}` | Analyst, Reviewer, Auditor | Status, recommendation, review, extraction, plan, steps (tokens, cost, errors), usage and versions | FR-033 |
 | `POST` | `/cases/{case_id}/decision` | Reviewer | Approve, reject or override with reason | FR-050 |
 | `POST` | `/cases/{case_id}/feedback` | Analyst | Rate a recommendation | FR-061 |
 | `POST` | `/policy/questions` | Analyst | Ask a policy question (implemented in Phase 1 without retrieval; streaming later) | FR-011 |

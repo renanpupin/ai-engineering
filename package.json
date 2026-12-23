@@ -19,7 +19,9 @@
     "ask": "tsx apps/api/scripts/ask.ts",
     "db:migrate": "tsx apps/api/scripts/migrate.ts",
     "ingest:policy": "tsx apps/api/scripts/ingest-policy.ts",
-    "eval:retrieval": "tsx evals/src/run-retrieval-eval.ts"
+    "eval:retrieval": "tsx evals/src/run-retrieval-eval.ts",
+    "dev:worker": "tsx apps/api/src/worker.ts",
+    "case:demo": "tsx apps/api/scripts/case-demo.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
