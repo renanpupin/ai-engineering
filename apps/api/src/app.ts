@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import type { Services } from "./container";
 import { registerErrorHandler } from "./errors";
+import { registerAuditRoutes } from "./routes/audit";
 import { registerCaseRoutes } from "./routes/cases";
 import { registerPolicyRoutes } from "./routes/policy";
 
@@ -18,6 +19,10 @@ export function buildApp(options: AppOptions = {}): FastifyInstance {
     ajv: { customOptions: { removeAdditional: false } },
   });
   registerErrorHandler(app);
+  // Every response carries the trace id (contracts/api.md).
+  app.addHook("onSend", async (request, reply) => {
+    reply.header("x-trace-id", request.id);
+  });
 
   // Liveness: the process is up (contracts/api.md, NFR-R01).
   app.get("/health", async () => ({ status: "ok" }));
@@ -32,6 +37,7 @@ export function buildApp(options: AppOptions = {}): FastifyInstance {
   if (options.services) {
     registerPolicyRoutes(app, options.services);
     registerCaseRoutes(app, options.services);
+    registerAuditRoutes(app, options.services);
   }
 
   return app;

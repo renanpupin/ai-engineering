@@ -1,6 +1,6 @@
 export type AutonomyLevel = "L0" | "L1" | "L2" | "L3";
 
-export type HumanRole = "analyst" | "reviewer" | "admin";
+export type HumanRole = "analyst" | "reviewer" | "admin" | "auditor";
 
 /** Every decision is attributable to a human or to an explicit, versioned autonomy rule (invariant 1). */
 export type Actor =

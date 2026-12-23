@@ -205,7 +205,7 @@ Every phase ships something that runs and is documented before it is coded.
 | **7. Observability** | Tracing, cost / latency / quality dashboards, alerting | LLMOps, AIOps |
 | **8. Scale** | Docker, Kubernetes, Terraform, autoscaling, caching, routing, load tests | AI Infrastructure |
 
-**Current status:** Phase 5 done: quality evals for extraction (EV-04), end-to-end decisions (EV-05) and judge calibration (EV-07) on generated datasets labeled by a policy oracle; record/replay of model and tool calls; baselines with the 2 pp regression rule, gated in CI. Phases 1–4 delivered the LLM gateway, RAG, the risk model and the agent workflow. Next: Phase 6 (governance: guardrails, prompt-injection defenses, RBAC, audit trail, human review).
+**Current status:** Phase 6 done: input and output guardrails (prompt-injection detection, PII redaction), role-based access control with bearer tokens, an append-only hash-chained audit trail, and human decisions on escalated cases with the four-eyes rule; security eval EV-06 gated in CI. Phases 1–5 delivered the LLM gateway, RAG, the risk model, the agent workflow and the quality evals. Next: Phase 7 (observability: OpenTelemetry traces, metrics, dashboards, feedback).
 
 ---
 
@@ -215,6 +215,7 @@ Every phase ships something that runs and is documented before it is coded.
 corepack enable && pnpm install && pnpm check   # TypeScript workspace
 pnpm eval:retrieval --offline                   # retrieval eval, no Docker or Ollama needed
 pnpm eval:quality                               # extraction, decision and judge evals (needs Ollama)
+pnpm eval:security --gate                       # prompt-injection and PII guardrail eval, offline
 docker compose up -d postgres                   # PostgreSQL + pgvector
 pnpm ingest:policy data/policy/credit-policy-2026.1.md
 pnpm ask "What is the minimum DSCR?"            # cited answer through the full stack (needs Ollama)

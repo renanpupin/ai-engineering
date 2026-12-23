@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { authorize, principalOf } from "../auth";
 import type { Services } from "../container";
 
 const body = {
@@ -15,14 +16,15 @@ const body = {
 export function registerPolicyRoutes(app: FastifyInstance, services: Services): void {
   app.post<{ Body: { question: string; policy_version?: string } }>(
     "/v1/policy/questions",
-    { schema: { body } },
+    { preHandler: authorize(services, "policy:ask"), schema: { body } },
     async (request) => {
       const result = await services.answerPolicyQuestion.execute({
         question: request.body.question,
         requestId: request.id,
+        actor: principalOf(request),
         ...(request.body.policy_version ? { policyVersion: request.body.policy_version } : {}),
       });
-      const { llm, retrieval } = result.meta;
+      const { llm, retrieval, guardrails } = result.meta;
       return {
         answer: result.answer,
         covered: result.covered,
@@ -34,6 +36,7 @@ export function registerPolicyRoutes(app: FastifyInstance, services: Services): 
           score: Number(s.score.toFixed(4)),
         })),
         meta: {
+          guardrails,
           retrieval: {
             best_similarity: Number(retrieval.bestSimilarity.toFixed(4)),
             chunks_used: retrieval.chunksUsed,

@@ -23,7 +23,8 @@
     "dev:worker": "tsx apps/api/src/worker.ts",
     "case:demo": "tsx apps/api/scripts/case-demo.ts",
     "eval:generate": "tsx evals/scripts/generate-datasets.ts",
-    "eval:quality": "tsx evals/src/run-quality-evals.ts"
+    "eval:quality": "tsx evals/src/run-quality-evals.ts",
+    "eval:security": "tsx evals/src/run-security-eval.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

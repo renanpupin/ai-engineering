@@ -8,6 +8,7 @@ import type {
   RiskAssessment,
 } from "@lumen/contracts";
 import type { CaseSnapshot } from "@lumen/domain";
+import type { GuardrailEvent } from "../guardrails/guardrail-chain";
 
 /** One executed step of the workflow: the case's short-term memory and audit of the run. */
 export interface StepRecord {
@@ -30,6 +31,8 @@ export interface CaseArtifacts {
   readonly risk?: RiskAssessment;
   readonly recommendation?: Recommendation;
   readonly review?: ReviewResult;
+  /** Guardrail checks that triggered on the documents and on the model output (FR-053). */
+  readonly guardrails?: readonly GuardrailEvent[];
   readonly steps: readonly StepRecord[];
   readonly versions: Readonly<Record<string, string>>;
   readonly usage: {
@@ -42,6 +45,8 @@ export interface CaseArtifacts {
 export interface CaseRecord {
   readonly id: string;
   readonly idempotencyKey: string;
+  /** User who submitted the case (null for cases created before Phase 6 or by tooling). */
+  readonly submittedBy?: string | null;
   readonly submission: CaseSubmission;
   readonly snapshot: CaseSnapshot;
   readonly artifacts: CaseArtifacts;

@@ -3,10 +3,20 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
-import type { LLMProvider, ToolGateway } from "@lumen/application";
+import type { Authenticator, LLMProvider, ToolGateway } from "@lumen/application";
 import { HashingEmbedder, type SqlClient } from "@lumen/infrastructure";
 import { createServices } from "../../src/container";
 import { REPO_ROOT, readEnv } from "../../src/env";
+
+/** Development tokens from config/auth.yaml. */
+export const TOKENS = {
+  analyst: "dev-analyst-token",
+  reviewer: "dev-reviewer-token",
+  admin: "dev-admin-token",
+  auditor: "dev-auditor-token",
+} as const;
+
+export const bearer = (role: keyof typeof TOKENS) => ({ authorization: `Bearer ${TOKENS[role]}` });
 
 export const silentLogger = { info() {}, warn() {}, error() {} };
 
@@ -28,7 +38,7 @@ export async function pgliteClient(): Promise<SqlClient> {
 /** Real wiring with an in-process database, offline embeddings and a fake model. */
 export async function testServices(
   llm: LLMProvider,
-  options: { ingest?: boolean; tools?: ToolGateway } = {},
+  options: { ingest?: boolean; tools?: ToolGateway; authenticator?: Authenticator } = {},
 ) {
   const services = await createServices(readEnv({}), silentLogger, {
     llm,
@@ -36,6 +46,7 @@ export async function testServices(
     embedder: new HashingEmbedder(768),
     retrieval: { minSimilarity: 0.1 },
     tools: options.tools ?? { call: () => Promise.reject(new Error("no tools in this test")) },
+    ...(options.authenticator ? { authenticator: options.authenticator } : {}),
   });
   if (options.ingest ?? true) {
     const markdown = readFileSync(

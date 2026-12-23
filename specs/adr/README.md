@@ -25,5 +25,6 @@ An ADR records one significant decision: the context, the options considered, th
 | [0015](0015-risk-model-lifecycle.md) | Risk model lifecycle | Accepted |
 | [0016](0016-agent-workflow-design.md) | Agent workflow design | Accepted |
 | [0017](0017-evaluation-strategy.md) | Evaluation strategy: oracle labels, record/replay and regression gates | Accepted |
+| [0018](0018-governance-guardrails-rbac-audit.md) | Governance: guardrails, RBAC, audit trail and human review | Accepted |
 
 Use [`template.md`](template.md) for new ADRs.

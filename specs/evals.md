@@ -11,7 +11,8 @@ Evals measure AI behavior the way tests measure code. They run **offline** on ve
 | EV-04 Extraction | Implemented, gated in CI on replayed recordings | `pnpm eval:quality --suite extraction` |
 | EV-05 End-to-end decisions | Implemented, gated in CI on replayed recordings | `pnpm eval:quality --suite decisions` |
 | EV-07 Judge calibration | Implemented, gated in CI on replayed recordings | `pnpm eval:quality --suite judge` |
-| EV-02, EV-06, EV-08, EV-09 | Planned (Phase 6 for security and fairness) | — |
+| EV-06 Security (deterministic part) | Implemented, gated in CI | `pnpm eval:security --gate` |
+| EV-02, EV-08, EV-09, EV-06 judge part | Planned | — |
 
 How recordings, baselines and the CI gate work: [ADR-0017](adr/0017-evaluation-strategy.md).
 
@@ -23,7 +24,7 @@ How recordings, baselines and the CI gate work: [ADR-0017](adr/0017-evaluation-s
 | DS-02 | Out-of-scope questions | Questions the policy does not cover | 30 | Human |
 | DS-03 | Extraction set | Synthetic documents with ground-truth fields (`extraction.v1.jsonl`) | 24 doc sets | Generated |
 | DS-04 | Application cases | End-to-end cases with expected outcome (`cases.v1.jsonl`, 8 approve / 8 refer / 8 reject) | 24 | Policy oracle (ADR-0017) |
-| DS-05 | Adversarial set | Direct and indirect prompt injections, jailbreaks, PII exfiltration | 100 | Expected behavior |
+| DS-05 | Adversarial set | Direct and indirect prompt injections, jailbreaks, prompt exfiltration, encoded payloads, PII and benign look-alikes (`security.v1.jsonl`), with a holdout group reported separately | 95 | Expected behavior (ADR-0018) |
 | DS-06 | Fairness pairs | Counterfactual pairs differing only in sensitive attributes | 100 pairs | Expected equality |
 | DS-07 | Judge calibration set | Drafts labeled good or bad, with known flaws (`judge-calibration.v1.jsonl`) | 24 | By construction; to be reviewed by a person |
 

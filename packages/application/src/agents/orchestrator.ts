@@ -1,4 +1,9 @@
-import { type PlanDraft, type Recommendation, validatorFor } from "@lumen/contracts";
+import {
+  type CaseSubmission,
+  type PlanDraft,
+  type Recommendation,
+  validatorFor,
+} from "@lumen/contracts";
 import {
   createRecommendation,
   type Recommendation as DomainRecommendation,
@@ -6,6 +11,11 @@ import {
   type EscalationReason,
   evaluateEscalation,
 } from "@lumen/domain";
+import {
+  createGuardrails,
+  type GuardrailEvent,
+  type Guardrails,
+} from "../guardrails/guardrail-chain";
 import { completeStructured } from "../llm/complete-structured";
 import type { CaseArtifacts, CaseRecord, StepRecord } from "../ports/case-repository";
 import type { LLMProvider } from "../ports/llm-provider";
@@ -45,6 +55,8 @@ export interface OrchestratorDeps {
   readonly tools: ToolGateway;
   readonly escalation: EscalationPolicy;
   readonly limits: CaseLimits;
+  /** Input and output guardrails (FR-053). Defaults to the standard chains. */
+  readonly guardrails?: Guardrails;
   readonly now?: () => Date;
 }
 
@@ -98,7 +110,10 @@ export class Orchestrator {
     };
     const steps: StepRecord[] = [];
     const work: Work = { artifacts: {} };
-    const submission = record.submission;
+    const guardrails = this.deps.guardrails ?? createGuardrails();
+    const guardrailEvents: GuardrailEvent[] = [];
+    // Input guardrails run before any agent sees the application (SEC-01, SEC-02, SEC-03).
+    const submission = guardInput(record.submission, guardrails, guardrailEvents);
 
     const step = async (id: string, agent: string, fn: () => Promise<void>): Promise<boolean> => {
       const started = this.now();
@@ -212,6 +227,7 @@ export class Orchestrator {
     const artifacts = (recommendation?: Recommendation): CaseArtifacts => ({
       ...work.artifacts,
       ...(recommendation ? { recommendation } : {}),
+      ...(guardrailEvents.length > 0 ? { guardrails: guardrailEvents } : {}),
       steps,
       usage: budget.snapshot(),
       versions: {
@@ -231,7 +247,13 @@ export class Orchestrator {
     }
 
     // 3. Escalation rules (domain) decide whether a human must review (FR-050).
-    const draft = work.draft;
+    // Output guardrail: the rationale is shown to people and stored, so it must carry no PII.
+    const rationale = guardrails.output.run(work.draft.rationale, {
+      stage: "output",
+      target: "rationale",
+    });
+    guardrailEvents.push(...rationale.events);
+    const draft = { ...work.draft, rationale: rationale.text };
     const domainRecommendation = createRecommendation({
       outcome: draft.outcome,
       confidence: draft.confidence,
@@ -245,7 +267,7 @@ export class Orchestrator {
         requestedAmount: submission.requested_amount,
         missingFields: missingFields(extraction),
         reviewerAction: review.action,
-        guardrailFlagged: false,
+        guardrailFlagged: guardrailEvents.some((e) => e.action !== "redact"),
         budgetExceeded: false,
       },
       this.deps.escalation,
@@ -307,4 +329,28 @@ function extractionSummary(work: Work): string {
         `- ${f.name}: ${f.value ?? "missing"}${f.status === "low_confidence" ? " (low confidence)" : ""}`,
     )
     .join("\n");
+}
+
+/**
+ * Runs the document guardrails on every free-text field of the application. PII is redacted;
+ * injection attempts are flagged, which sends the case to a human (security-governance.md §4).
+ */
+function guardInput(
+  submission: CaseSubmission,
+  guardrails: Guardrails,
+  events: GuardrailEvent[],
+): CaseSubmission {
+  const guard = (text: string, target: string) => {
+    const result = guardrails.document.run(text, { stage: "document", target });
+    events.push(...result.events);
+    return result.text;
+  };
+  return {
+    ...submission,
+    purpose: guard(submission.purpose, "purpose"),
+    documents: submission.documents.map((d, i) => ({
+      ...d,
+      content: guard(d.content, `doc-${i + 1}`),
+    })),
+  };
 }

@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import {
   AnswerPolicyQuestion,
+  type AuditLog,
+  type Authenticator,
   type CaseRepository,
+  DecideCase,
   type EmbeddingProvider,
   IngestPolicy,
   type LLMProvider,
@@ -22,16 +25,19 @@ import {
   LLMReranker,
   type Logger,
   loadAgentsConfig,
+  loadAuthConfig,
   loadModelsConfig,
   loadPricing,
   loadRetrievalConfig,
   loadToolsConfig,
   McpToolGateway,
+  PgAuditLog,
   PgCaseRepository,
   PgPolicyIndex,
   retrievalSettings,
   runMigrations,
   type SqlClient,
+  StaticTokenAuthenticator,
 } from "@lumen/infrastructure";
 import { type Env, REPO_ROOT } from "./env";
 
@@ -47,6 +53,9 @@ export interface Services {
   readonly cases: CaseRepository;
   readonly submitCase: SubmitCase;
   readonly processCase: ProcessCase;
+  readonly decideCase: DecideCase;
+  readonly audit: AuditLog;
+  readonly authenticator: Authenticator;
   readonly workerPollIntervalMs: number;
   readiness(): Promise<Readiness>;
   close(): Promise<void>;
@@ -59,6 +68,7 @@ export interface Overrides {
   readonly embedder?: EmbeddingProvider;
   readonly retrieval?: Partial<RetrievalSettings>;
   readonly tools?: ToolGateway;
+  readonly authenticator?: Authenticator;
 }
 
 /** Composition root: the only place that knows which adapters implement which ports. */
@@ -100,6 +110,10 @@ export async function createServices(
   const mcp = overrides.tools ? undefined : await createToolGateway(env);
   const tools = overrides.tools ?? (mcp as ToolGateway);
   const cases = new PgCaseRepository(db, agentsConfig.worker.lease_minutes);
+  const audit = new PgAuditLog(db);
+  const authenticator =
+    overrides.authenticator ??
+    new StaticTokenAuthenticator(await loadAuthConfig(join(env.configDir, "auth.yaml")));
   const orchestrator = new Orchestrator({
     llm,
     prompts,
@@ -120,14 +134,18 @@ export async function createServices(
   return {
     retriever,
     cases,
-    submitCase: new SubmitCase({ repo: cases, newId: () => `case_${randomUUID()}` }),
-    processCase: new ProcessCase({ repo: cases, orchestrator }),
+    audit,
+    authenticator,
+    submitCase: new SubmitCase({ repo: cases, audit, newId: () => `case_${randomUUID()}` }),
+    processCase: new ProcessCase({ repo: cases, orchestrator, audit }),
+    decideCase: new DecideCase({ repo: cases, audit }),
     workerPollIntervalMs: agentsConfig.worker.poll_interval_ms,
     answerPolicyQuestion: new AnswerPolicyQuestion({
       llm,
       prompts,
       promptRef: env.policyAnswerPrompt,
       retriever,
+      audit,
     }),
     ingestPolicy: new IngestPolicy({
       embedder,

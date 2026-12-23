@@ -4,6 +4,7 @@ import type { SqlClient } from "./sql-client";
 interface CaseRow {
   case_id: string;
   idempotency_key: string;
+  submitted_by: string | null;
   submission: CaseRecord["submission"] | string;
   snapshot: CaseRecord["snapshot"] | string;
   artifacts: CaseRecord["artifacts"] | string;
@@ -18,6 +19,7 @@ const iso = (value: Date | string) => new Date(value).toISOString();
 const toRecord = (row: CaseRow): CaseRecord => ({
   id: row.case_id,
   idempotencyKey: row.idempotency_key,
+  submittedBy: row.submitted_by ?? null,
   submission: json(row.submission),
   snapshot: json(row.snapshot),
   artifacts: json(row.artifacts),
@@ -34,8 +36,8 @@ export class PgCaseRepository implements CaseRepository {
 
   async create(record: CaseRecord): Promise<{ record: CaseRecord; created: boolean }> {
     const { rows } = await this.db.query<CaseRow>(
-      `INSERT INTO cases (case_id, idempotency_key, status, submission, snapshot, artifacts, created_at, updated_at)
-       VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb, $7, $8)
+      `INSERT INTO cases (case_id, idempotency_key, status, submission, snapshot, artifacts, created_at, updated_at, submitted_by)
+       VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb, $7, $8, $9)
        ON CONFLICT (idempotency_key) DO NOTHING
        RETURNING *`,
       [
@@ -47,6 +49,7 @@ export class PgCaseRepository implements CaseRepository {
         JSON.stringify(record.artifacts),
         record.createdAt,
         record.updatedAt,
+        record.submittedBy ?? null,
       ],
     );
     if (rows[0]) return { record: toRecord(rows[0]), created: true };

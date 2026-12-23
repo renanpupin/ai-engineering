@@ -1,15 +1,15 @@
 # Public API Contract — v1
 
-Base path: `/v1`. JSON over HTTPS. Authentication: bearer token (OIDC). Every response includes `X-Trace-Id`.
+Base path: `/v1`. JSON over HTTPS. Authentication: `Authorization: Bearer <token>` (OIDC in production; fixed development tokens in `config/auth.yaml` locally). Every response includes `X-Trace-Id`. Roles and permissions: [security-governance.md §5](../security-governance.md#5-role-based-access-control).
 
 | Method | Path | Role | Description | Spec |
 |---|---|---|---|---|
 | `POST` | `/cases` | Analyst | Submit a `CaseSubmission`. Header `Idempotency-Key` required. `202` with `case_id` and `Location`; `200` for a repeated key and payload; `409` for a repeated key with a different payload | FR-030 |
-| `GET` | `/cases/{case_id}` | Analyst, Reviewer, Auditor | Status, recommendation, review, extraction, plan, steps (tokens, cost, errors), usage and versions | FR-033 |
-| `POST` | `/cases/{case_id}/decision` | Reviewer | Approve, reject or override with reason | FR-050 |
+| `GET` | `/cases/{case_id}` | Analyst (own cases), Reviewer, Admin, Auditor | Status, recommendation, review, extraction, plan, steps (tokens, cost, errors), guardrail events, usage and versions. Another analyst's case is `404` | FR-033 |
+| `POST` | `/cases/{case_id}/decision` | Reviewer | Body `{"outcome": "approve" \| "reject" \| "refer", "reason"?}`. `reason` is required when the outcome differs from the recommendation (`422`); a decided case returns `409`; a reviewer who submitted the case gets `403` | FR-050 |
 | `POST` | `/cases/{case_id}/feedback` | Analyst | Rate a recommendation | FR-061 |
-| `POST` | `/policy/questions` | Analyst | Ask a policy question (implemented in Phase 1 without retrieval; streaming later) | FR-011 |
-| `GET` | `/audit/cases/{case_id}` | Auditor, Admin | Audit trail of a case | FR-052 |
+| `POST` | `/policy/questions` | Analyst, Reviewer, Admin | Ask a policy question. A question with a prompt injection is refused with `422 guardrail_blocked`; PII is redacted before the model and listed in `meta.guardrails` | FR-011 |
+| `GET` | `/audit/cases/{case_id}` | Auditor, Admin | Append-only audit trail of a case: events with actor, action, versions, input hash and the hash chain | FR-052 |
 | `GET` | `/health`, `/ready` | — | Liveness; readiness checks the database and that a policy is ingested (`503` if not) | NFR-R01 |
 
 ## Example — `GET /cases/{case_id}`
@@ -80,8 +80,8 @@ Errors follow RFC 9457 (`application/problem+json`) with `type`, `title`, `statu
 |---|---|
 | `400` | Schema validation failed |
 | `401` / `403` | Not authenticated / not authorized (RBAC) |
-| `409` | Idempotency key reused with a different payload |
-| `422` | Input rejected by guardrails |
+| `409` | Idempotency key reused with a different payload, or a case that cannot be decided in its current status |
+| `422` | Input rejected by guardrails (`guardrail_blocked`), or an override without a reason (`override_reason_required`) |
 | `429` | Rate limit or token budget exceeded |
 | `502` | The model returned output that does not match the contract, even after repair |
 | `503` | Dependency unavailable after retries and fallbacks, or no policy ingested yet (`policy_not_indexed`) |

@@ -2,6 +2,8 @@
 
 Where untrusted data enters, which controls sit at each boundary, and how authority flows. Specs: `security-governance.md`, SEC-01–SEC-10.
 
+> **Implemented in Phase 6:** guardrail chains, RBAC, the audit trail and human decisions. Choices and limits (including the heuristic injection detector and its holdout score): [ADR-0018](../../specs/adr/0018-governance-guardrails-rbac-audit.md).
+
 ## Trust boundaries
 
 ```mermaid

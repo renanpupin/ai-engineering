@@ -1,4 +1,9 @@
 export {
+  AuthConfig,
+  loadAuthConfig,
+  StaticTokenAuthenticator,
+} from "./auth/static-token-authenticator";
+export {
   AgentsConfig,
   loadAgentsConfig,
   loadToolsConfig,
@@ -13,6 +18,7 @@ export {
   retrievalSettings,
 } from "./config/retrieval-config";
 export { runMigrations } from "./db/migrations";
+export { chainHash, GENESIS_HASH, PgAuditLog } from "./db/pg-audit-log";
 export { PgCaseRepository } from "./db/pg-case-repository";
 export { createPgClient } from "./db/pg-client";
 export { PgPolicyIndex } from "./db/pg-policy-index";

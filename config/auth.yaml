@@ -1,0 +1,21 @@
+# Authentication (FR-051, contracts/api.md). Clients send `Authorization: Bearer <token>`.
+#
+# mode "static" maps fixed tokens to users. It is for local development, demos and tests ONLY:
+# the tokens below are public. A deployment uses OIDC (planned): the identity provider's token
+# replaces this table and the role comes from a claim. LUMEN_AUTH_TOKENS can replace the users
+# without editing this file (JSON list with the same shape).
+version: 1
+mode: static
+users:
+  - id: ana.analyst
+    role: analyst
+    token: dev-analyst-token
+  - id: rui.reviewer
+    role: reviewer
+    token: dev-reviewer-token
+  - id: ada.admin
+    role: admin
+    token: dev-admin-token
+  - id: aldo.auditor
+    role: auditor
+    token: dev-auditor-token

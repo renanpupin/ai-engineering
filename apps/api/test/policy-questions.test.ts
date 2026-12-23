@@ -4,7 +4,7 @@ import { FakeLLMProvider } from "@lumen/infrastructure";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app";
 import type { Services } from "../src/container";
-import { testServices } from "./support/test-services";
+import { TOKENS, testServices } from "./support/test-services";
 
 let services: Services | undefined;
 afterEach(() => services?.close());
@@ -15,7 +15,12 @@ async function appWith(llm: LLMProvider, options: { ingest?: boolean } = {}) {
 }
 
 const ask = (app: Awaited<ReturnType<typeof appWith>>, payload: unknown) =>
-  app.inject({ method: "POST", url: "/v1/policy/questions", payload: payload as object });
+  app.inject({
+    method: "POST",
+    url: "/v1/policy/questions",
+    headers: { authorization: `Bearer ${TOKENS.analyst}` },
+    payload: payload as object,
+  });
 
 const grounded = () =>
   '{"answer":"The minimum DSCR is 1.25.","covered":true,"cited_sections":["4.2"]}';

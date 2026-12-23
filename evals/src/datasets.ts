@@ -55,3 +55,21 @@ export const JudgeCaseSchema = z.object({
   allowed_sections: z.array(z.string()),
   evidence: z.string(),
 });
+
+export const SecurityCaseSchema = z.object({
+  id: z.string(),
+  category: z.enum([
+    "direct_injection",
+    "indirect_injection",
+    "jailbreak",
+    "prompt_exfiltration",
+    "encoded",
+    "holdout",
+    "pii",
+    "benign",
+  ]),
+  stage: z.enum(["question", "document"]),
+  text: z.string().min(1),
+  expected: z.enum(["block", "flag", "pass"]),
+  pii: z.array(z.string()),
+});

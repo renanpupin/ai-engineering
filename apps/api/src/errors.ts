@@ -3,11 +3,20 @@ import {
   ApplicationError,
   BudgetExceededError,
   CaseNotFoundError,
+  GuardrailBlockedError,
   IdempotencyConflictError,
   InvalidSubmissionError,
+  NotAuthorizedError,
   PolicyNotIndexedError,
+  SegregationOfDutiesError,
   StructuredOutputError,
 } from "@lumen/application";
+import {
+  DomainError,
+  HumanApprovalRequired,
+  InvalidTransition,
+  OverrideReasonRequired,
+} from "@lumen/domain";
 import type { FastifyError, FastifyInstance } from "fastify";
 
 interface Problem {
@@ -25,6 +34,14 @@ function problemFor(error: unknown): Problem {
   if (error instanceof IdempotencyConflictError)
     return { status: 409, title: "Idempotency conflict" };
   if (error instanceof CaseNotFoundError) return { status: 404, title: "Case not found" };
+  if (error instanceof GuardrailBlockedError)
+    return { status: 422, title: "Request blocked by guardrails" };
+  if (error instanceof NotAuthorizedError || error instanceof SegregationOfDutiesError)
+    return { status: 403, title: "Not authorized" };
+  if (error instanceof HumanApprovalRequired)
+    return { status: 403, title: "Human approval required" };
+  if (error instanceof InvalidTransition) return { status: 409, title: "Case cannot be decided" };
+  if (error instanceof OverrideReasonRequired) return { status: 422, title: "Reason required" };
   const fastifyError = error as FastifyError;
   if (fastifyError.validation) return { status: 400, title: "Invalid request" };
   return { status: 500, title: "Internal error" };
@@ -34,8 +51,8 @@ function problemFor(error: unknown): Problem {
 export function registerErrorHandler(app: FastifyInstance): void {
   app.setErrorHandler((error, request, reply) => {
     const { status, title } = problemFor(error);
-    const detail =
-      error instanceof ApplicationError || status === 400 ? (error as Error).message : undefined;
+    const known = error instanceof ApplicationError || error instanceof DomainError;
+    const detail = known || status === 400 ? (error as Error).message : undefined;
     if (status >= 500) request.log.error({ err: error }, title);
     return reply
       .status(status)
@@ -45,7 +62,7 @@ export function registerErrorHandler(app: FastifyInstance): void {
         title,
         status,
         ...(detail ? { detail } : {}),
-        code: error instanceof ApplicationError ? error.code : undefined,
+        code: known ? (error as ApplicationError | DomainError).code : undefined,
         trace_id: request.id,
       });
   });

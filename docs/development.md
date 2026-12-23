@@ -86,22 +86,32 @@ Needs the database with the policy ingested, Ollama, and a promoted risk model (
 | `pnpm case:demo data/applications/strong-bakery.json` | Submits an application and runs the agents immediately; prints the case with plan, steps, tokens and cost |
 | `pnpm dev:worker` | Worker that processes received cases from the queue (run alongside `pnpm dev:api`) |
 
+Every `/v1` call needs a bearer token. Locally, `config/auth.yaml` has one public token per role: `dev-analyst-token`, `dev-reviewer-token`, `dev-admin-token`, `dev-auditor-token` (development only).
+
 ```bash
-curl -s -X POST http://localhost:3000/v1/cases \
+ANALYST='authorization: Bearer dev-analyst-token'
+REVIEWER='authorization: Bearer dev-reviewer-token'
+curl -s -X POST http://localhost:3000/v1/cases -H "$ANALYST" \
   -H 'content-type: application/json' -H "idempotency-key: $(uuidgen)" \
   --data @data/applications/borderline-logistics.json
-curl -s http://localhost:3000/v1/cases/<case_id>
+curl -s http://localhost:3000/v1/cases/<case_id> -H "$ANALYST"
+# A reviewer decides an escalated case; a reason is required to override the recommendation
+curl -s -X POST http://localhost:3000/v1/cases/<case_id>/decision -H "$REVIEWER" \
+  -H 'content-type: application/json' -d '{"outcome":"refer","reason":"Needs the 2024 audited accounts"}'
+# Audit trail (auditor or admin)
+curl -s http://localhost:3000/v1/audit/cases/<case_id> -H 'authorization: Bearer dev-auditor-token'
 ```
 
 | File | What to change there |
 |---|---|
 | `config/agents.yaml` | Step and token limits per case, escalation rules, agent prompt versions, worker polling |
 | `config/tools.yaml` | MCP servers the agents use (`lumen-risk` over stdio or HTTP) |
+| `config/auth.yaml` | Development users, roles and tokens (`LUMEN_AUTH_TOKENS` replaces them with a JSON list) |
 | `data/applications/*.json` | Synthetic applications (approve, refer, reject profiles) |
 
 ```bash
 curl -s -X POST http://localhost:3000/v1/policy/questions \
-  -H 'content-type: application/json' \
+  -H 'authorization: Bearer dev-analyst-token' -H 'content-type: application/json' \
   -d '{"question":"What is the minimum debt service coverage ratio?"}'
 ```
 
@@ -136,7 +146,8 @@ Where things live:
 | `pnpm eval:quality --suite judge --limit 5` | One suite, first cases only |
 | `pnpm eval:quality --mode replay --gate` | What CI runs: recorded answers only, fails on missing recordings, missed targets or regressions |
 | `pnpm eval:quality --update-baseline` | Accept the current metrics as the baseline (commit `evals/baselines/`) |
-| `pnpm eval:generate` | Regenerate DS-03, DS-04 and DS-07 from the seed |
+| `pnpm eval:generate` | Regenerate DS-03, DS-04, DS-05 and DS-07 from the seed |
+| `pnpm eval:security --gate` | EV-06: DS-05 through the guardrails (offline, in CI); misses and the holdout score are printed |
 
 After changing a prompt, model or agent: run `pnpm eval:quality` (needs Ollama and the trained risk model), check the gates, and commit the new `evals/recordings/` (and the baseline if the change is intended). Reports go to `evals/reports/` (git-ignored). The **Live evals** GitHub workflow does the same on demand.
 
@@ -214,6 +225,10 @@ cd ml && uv run ruff format . && uv run ruff check . && uv run mypy && uv run py
 | `503 policy_not_indexed` / `/ready` says "no policy ingested" | `pnpm ingest:policy data/policy/credit-policy-2026.1.md` |
 | Every question answers "not covered" | `min_similarity` in `config/retrieval.yaml` is too high for your embedding model; check `best_similarity` in the response and run `pnpm eval:retrieval --min-similarity <n>` |
 | Case ends `awaiting_review` with `processing_failed` | Open `steps` in the case: the failed step has the error (e.g. risk tool unavailable, budget exceeded) |
+| `401 unauthenticated` | Add `-H 'authorization: Bearer dev-analyst-token'` (or the token of the role you need) |
+| `403 forbidden` | The role may not do that (matrix in `specs/security-governance.md` §5); denials are in the audit trail |
+| `422 guardrail_blocked` on a question | The question looks like a prompt injection; `detail` names the rule. Rephrase, or if it is a false positive add it to DS-05 as `benign` and adjust `packages/application/src/guardrails/injection.ts` |
+| `audit_events is append-only` | Expected: the audit table rejects updates and deletes by design (ADR-0018) |
 | CI: `requests had no recording` | A prompt, context or tool input changed: run `pnpm eval:quality` locally and commit `evals/recordings/` |
 | CI: `❌ regression` in a quality gate | A metric dropped more than 2 pp from `evals/baselines/`; fix it or, if intended, `--update-baseline` with a justification |
 | `lumen-risk ... unavailable` | Train and promote the model (`cd ml && uv run python -m lumen_ml.train`, then `promote`); check `config/tools.yaml` |

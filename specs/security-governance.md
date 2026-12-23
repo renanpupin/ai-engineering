@@ -1,5 +1,7 @@
 # Security and Governance Specification
 
+> **Implementation status (Phase 6):** guardrails (§2), escalation (§4), RBAC (§5) and the audit trail (§6) are implemented; see [ADR-0018](adr/0018-governance-guardrails-rbac-audit.md) for the choices and known limits. Autonomy stays at L1. Fairness (§7) is covered by the risk model's gates (ADR-0015); counterfactual tests (DS-06) are planned.
+
 ## 1. Threat model
 
 Based on the **OWASP Top 10 for LLM Applications**. Each threat maps to controls and to the security eval suite (EV-06).
