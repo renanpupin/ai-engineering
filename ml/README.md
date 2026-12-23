@@ -1,13 +1,16 @@
 # lumen-ml
 
-The Python part of Lumen (ADR-0012): risk model training, evaluation, fairness, experiment tracking, the model server and the `lumen-risk` MCP server.
+The Python part of Lumen (ADR-0012, ADR-0015): the credit risk model and everything around it.
 
-Phase 0 contains only the project setup and the cross-language contract tests. Training and serving arrive in Phase 3 (`specs/roadmap.md`).
+| Module | Responsibility |
+|---|---|
+| `lumen_ml/synthetic.py` | Seeded synthetic SMB dataset with a known risk function and a synthetic sensitive attribute |
+| `lumen_ml/features.py` | Raw financials → policy ratios; shared by training and serving |
+| `lumen_ml/models.py` | Candidate models and exact feature contributions (SHAP values) |
+| `lumen_ml/evaluation.py`, `fairness.py` | AUC, KS, Brier, calibration; disparate impact, equal opportunity |
+| `lumen_ml/train.py`, `promote.py` | MLflow tracking, gates, registry (`candidate`), human-approved promotion (`production`) |
+| `lumen_ml/bands.py` | Risk bands A–E from policy section 5.1 |
+| `lumen_ml/serving/` | `RiskScorer`, FastAPI model server, `lumen-risk` MCP server |
+| `lumen_ml/contracts_models.py` | Generated from the shared JSON Schema; do not edit |
 
-```bash
-uv sync                 # create .venv with Python 3.12 and dev tools
-uv run pytest           # tests, including contract tests against packages/contracts
-uv run ruff check .     # lint
-uv run ruff format .    # format
-uv run mypy             # strict type checking
-```
+All commands are in [`docs/development.md`](../docs/development.md#6-python-ml).

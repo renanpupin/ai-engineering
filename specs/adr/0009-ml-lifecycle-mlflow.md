@@ -1,6 +1,6 @@
 # ADR-0009 — MLflow for experiment tracking and model registry
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-15, details in [ADR-0015](0015-risk-model-lifecycle.md))
 - **Date:** 2026-11-23
 - **Related specs:** FR-020, M-ML*, M-F*
 
@@ -14,5 +14,5 @@ The risk model needs reproducible training, comparable experiments, versioned ar
 | Weights & Biases | Excellent UI and collaboration | SaaS, cost |
 | Custom (files + Git) | No dependencies | Reinventing tracking and registry |
 
-## Decision (proposed)
+## Decision
 MLflow for tracking and registry. Promotion to `production` is gated by M-ML* and M-F* thresholds in CI.

@@ -113,9 +113,8 @@ lumen/
 │   ├── cli/
 │   └── mcp-servers/             # lumen-policy, lumen-docs, lumen-cases
 └── ml/                          # Python (uv)
-    ├── lumen_ml/                # features, training, evaluation, fairness
-    ├── model_server/            # FastAPI inference
-    └── mcp_risk/                # lumen-risk MCP server
+    └── lumen_ml/                # synthetic data, features, training, evaluation, fairness
+        └── serving/             # scorer, FastAPI model server, lumen-risk MCP server
 ```
 
 Allowed dependencies:

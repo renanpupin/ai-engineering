@@ -33,6 +33,8 @@ flowchart LR
     end
 ```
 
+Implemented in Phase 3: `ml/lumen_ml/` (ADR-0015). Training: `uv run python -m lumen_ml.train`; promotion: `uv run python -m lumen_ml.promote`. Shadow scoring and drift monitoring are planned for Phase 7.
+
 ## Model registry stages
 
 ```mermaid

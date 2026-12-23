@@ -5,15 +5,29 @@ description = "Lumen ML: risk model training, evaluation, serving and the lumen-
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fairlearn>=0.15.0",
+    "fastapi>=0.168.1",
     "jsonschema>=4.23",
+    "mcp>=2.3.0",
+    "mlflow>=3.18.1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pydantic>=2.14.4",
+    "scikit-learn>=1.10.0",
+    "uvicorn>=0.57.0",
+    "xgboost>=3.4.1",
 ]
 
 [dependency-groups]
 dev = [
+    "datamodel-code-generator>=0.112.0",
+    "httpx>=0.29.0",
     "mypy>=1.15",
+    "pandas-stubs>=3.1.2.261202",
     "pytest>=8.3",
     "ruff>=0.11",
     "types-jsonschema",
+    "types-pyyaml>=6.0.12.20261206",
 ]
 
 [tool.uv]
@@ -22,10 +36,12 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning", "ignore::UserWarning"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["lumen_ml/contracts_models.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
@@ -34,3 +50,13 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 strict = true
 python_version = "3.12"
 files = ["lumen_ml", "tests"]
+exclude = ["lumen_ml/contracts_models\\.py"]
+
+[[tool.mypy.overrides]]
+# Libraries without type information.
+module = ["sklearn.*", "xgboost.*", "fairlearn.*", "mlflow.*", "scipy.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["lumen_ml.contracts_models"]
+ignore_errors = true

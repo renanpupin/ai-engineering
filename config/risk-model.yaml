@@ -1,0 +1,31 @@
+# Risk model training and promotion gates (FR-020, specs/metrics.md M-ML*, M-F*, ADR-0015).
+version: 1
+
+registered_model_name: lumen-risk
+
+data:
+  rows: 20000
+  seed: 42
+  split: { train: 0.6, validation: 0.2, holdout: 0.2 }
+
+candidates:
+  logistic_regression:
+    alpha: 1.0 # regularization strength (sklearn ≥ 1.10)
+  xgboost:
+    n_estimators: 300
+    max_depth: 3
+    learning_rate: 0.05
+    subsample: 0.9
+    colsample_bytree: 0.9
+
+# A model is registered as "candidate" only if every gate passes on the holdout set.
+gates:
+  auc_min: 0.75 # M-ML01
+  ks_min: 0.35 # M-ML03
+  brier_max: 0.15 # M-ML02
+  disparate_impact_min: 0.80 # M-F01, approval-rate ratio between groups
+  disparate_impact_max: 1.25
+  equal_opportunity_max: 0.10 # M-F02, TPR difference on creditworthy applicants
+
+# Approvals for fairness metrics follow policy 5.2: bands A to C may be approved.
+approve_below_pd: 0.10
