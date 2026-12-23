@@ -29,6 +29,14 @@ export { type Logger, LoggingLLMProvider } from "./llm/logging";
 export { costUsd, MeteredLLMProvider, type PriceTable } from "./llm/metering";
 export { ModelRouter, type TierRoutes } from "./llm/model-router";
 export { OllamaClient } from "./llm/ollama-client";
+export {
+  Cassette,
+  RecordingLLMProvider,
+  type RecordingMode,
+  RecordingToolGateway,
+  ReplayMissError,
+  requestKey,
+} from "./llm/recording";
 export { withRetry } from "./llm/retry";
 export { TokenBudgetGuard } from "./llm/token-budget";
 export { FilePromptRegistry } from "./prompts/file-prompt-registry";

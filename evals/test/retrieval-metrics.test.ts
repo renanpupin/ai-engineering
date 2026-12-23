@@ -1,6 +1,6 @@
 // covers: M-R01–M-R03 definitions (specs/metrics.md)
 import { describe, expect, it } from "vitest";
-import { aggregate, gate, queryMetrics } from "../src/retrieval-metrics";
+import { aggregate, gate, queryMetrics } from "../src/metrics/retrieval-metrics";
 
 describe("queryMetrics", () => {
   it("computes recall, precision and reciprocal rank", () => {

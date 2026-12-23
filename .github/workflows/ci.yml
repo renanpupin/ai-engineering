@@ -35,6 +35,10 @@ jobs:
         run: pnpm test
       - name: Retrieval eval gate (EV-01, EV-03, offline)
         run: pnpm eval:retrieval --offline --gate
+      - name: Quality eval gate (EV-04, EV-05, EV-07, replayed recordings)
+        # Fails when a prompt, context or tool input changed without new recordings, or when a
+        # metric misses its target or regresses more than 2 pp from its baseline (ADR-0017).
+        run: pnpm eval:quality --mode replay --gate
 
   python:
     name: Python (ml)

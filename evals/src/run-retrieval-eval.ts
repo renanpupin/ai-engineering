@@ -29,7 +29,7 @@ import {
   type SqlClient,
 } from "@lumen/infrastructure";
 import { loadJsonl, OutOfScopeCase, PolicyQaCase } from "./datasets";
-import { aggregate, gate, queryMetrics } from "./retrieval-metrics";
+import { aggregate, gate, queryMetrics } from "./metrics/retrieval-metrics";
 
 const ROOT = resolve(import.meta.dirname, "..", "..");
 const { values: args } = parseArgs({

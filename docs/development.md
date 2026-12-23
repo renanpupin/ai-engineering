@@ -128,6 +128,18 @@ Where things live:
 | `infra/db/migrations/*.sql` | Database schema; add a new numbered file, never edit an applied one |
 | `prompts/<name>/<version>.yaml` | Prompts; add a new version file instead of editing a released one, and update `CHANGELOG.md` |
 
+## 4c. Quality evals (Phase 5)
+
+| Command | What it does |
+|---|---|
+| `pnpm eval:quality` | EV-04 extraction, EV-05 end-to-end decisions, EV-07 judge calibration with real models (cache mode: reuses recordings, records new answers) |
+| `pnpm eval:quality --suite judge --limit 5` | One suite, first cases only |
+| `pnpm eval:quality --mode replay --gate` | What CI runs: recorded answers only, fails on missing recordings, missed targets or regressions |
+| `pnpm eval:quality --update-baseline` | Accept the current metrics as the baseline (commit `evals/baselines/`) |
+| `pnpm eval:generate` | Regenerate DS-03, DS-04 and DS-07 from the seed |
+
+After changing a prompt, model or agent: run `pnpm eval:quality` (needs Ollama and the trained risk model), check the gates, and commit the new `evals/recordings/` (and the baseline if the change is intended). Reports go to `evals/reports/` (git-ignored). The **Live evals** GitHub workflow does the same on demand.
+
 ## 5. Contracts
 
 The Zod schemas in `packages/contracts/src` are the source of truth (ADR-0012).
@@ -202,5 +214,7 @@ cd ml && uv run ruff format . && uv run ruff check . && uv run mypy && uv run py
 | `503 policy_not_indexed` / `/ready` says "no policy ingested" | `pnpm ingest:policy data/policy/credit-policy-2026.1.md` |
 | Every question answers "not covered" | `min_similarity` in `config/retrieval.yaml` is too high for your embedding model; check `best_similarity` in the response and run `pnpm eval:retrieval --min-similarity <n>` |
 | Case ends `awaiting_review` with `processing_failed` | Open `steps` in the case: the failed step has the error (e.g. risk tool unavailable, budget exceeded) |
+| CI: `requests had no recording` | A prompt, context or tool input changed: run `pnpm eval:quality` locally and commit `evals/recordings/` |
+| CI: `❌ regression` in a quality gate | A metric dropped more than 2 pp from `evals/baselines/`; fix it or, if intended, `--update-baseline` with a justification |
 | `lumen-risk ... unavailable` | Train and promote the model (`cd ml && uv run python -m lumen_ml.train`, then `promote`); check `config/tools.yaml` |
 | `returned N dimensions; config expects 768` | The embedding model does not match `config/retrieval.yaml` and the migration; change both and re-ingest |

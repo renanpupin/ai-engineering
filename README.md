@@ -205,7 +205,7 @@ Every phase ships something that runs and is documented before it is coded.
 | **7. Observability** | Tracing, cost / latency / quality dashboards, alerting | LLMOps, AIOps |
 | **8. Scale** | Docker, Kubernetes, Terraform, autoscaling, caching, routing, load tests | AI Infrastructure |
 
-**Current status:** Phase 4 done: multi-agent case workflow (validated plan, document extraction with quote checks, policy findings over RAG, risk scoring via the `lumen-risk` MCP server, synthesis with Chain-of-Thought, rubric judge with one revision, escalation rules), PostgreSQL work queue, `POST/GET /v1/cases` and a worker. Phases 1–3 delivered the LLM gateway, RAG and the risk model. Next: Phase 5 (quality: evals and judge calibration).
+**Current status:** Phase 5 done: quality evals for extraction (EV-04), end-to-end decisions (EV-05) and judge calibration (EV-07) on generated datasets labeled by a policy oracle; record/replay of model and tool calls; baselines with the 2 pp regression rule, gated in CI. Phases 1–4 delivered the LLM gateway, RAG, the risk model and the agent workflow. Next: Phase 6 (governance: guardrails, prompt-injection defenses, RBAC, audit trail, human review).
 
 ---
 
@@ -214,6 +214,7 @@ Every phase ships something that runs and is documented before it is coded.
 ```bash
 corepack enable && pnpm install && pnpm check   # TypeScript workspace
 pnpm eval:retrieval --offline                   # retrieval eval, no Docker or Ollama needed
+pnpm eval:quality                               # extraction, decision and judge evals (needs Ollama)
 docker compose up -d postgres                   # PostgreSQL + pgvector
 pnpm ingest:policy data/policy/credit-policy-2026.1.md
 pnpm ask "What is the minimum DSCR?"            # cited answer through the full stack (needs Ollama)

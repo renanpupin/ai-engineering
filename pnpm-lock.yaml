@@ -240,6 +240,12 @@ importers:
       '@lumen/application':
         specifier: workspace:*
         version: link:../packages/application
+      '@lumen/contracts':
+        specifier: workspace:*
+        version: link:../packages/contracts
+      '@lumen/domain':
+        specifier: workspace:*
+        version: link:../packages/domain
       '@lumen/infrastructure':
         specifier: workspace:*
         version: link:../packages/infrastructure

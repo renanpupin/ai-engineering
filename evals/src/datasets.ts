@@ -30,3 +30,28 @@ export function loadJsonl<S extends z.ZodType>(file: string, schema: S): z.infer
       return result.data;
     });
 }
+
+export const ExtractionCaseSchema = z.object({
+  id: z.string(),
+  documents: z.array(z.object({ type: z.string(), content: z.string() })),
+  expected: z.record(z.string(), z.number().nullable()),
+});
+
+export const DecisionCaseSchema = z.object({
+  id: z.string(),
+  profile: z.string(),
+  submission: z.record(z.string(), z.unknown()),
+  expected_outcome: z.enum(["approve", "refer", "reject"]),
+  expected_sections: z.array(z.string()),
+});
+
+export const JudgeCaseSchema = z.object({
+  id: z.string(),
+  case_id: z.string(),
+  label: z.enum(["good", "bad"]),
+  flaw: z.string().nullable(),
+  draft: z.record(z.string(), z.unknown()),
+  risk: z.record(z.string(), z.unknown()),
+  allowed_sections: z.array(z.string()),
+  evidence: z.string(),
+});

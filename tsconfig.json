@@ -9,6 +9,7 @@
     "apps/*/scripts",
     "evals/src",
     "evals/test",
+    "evals/scripts",
     "vitest.config.ts"
   ]
 }

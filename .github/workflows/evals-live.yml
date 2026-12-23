@@ -1,0 +1,59 @@
+# Runs the quality evals against real local models (Ollama on CPU) and publishes the reports and
+# new recordings as artifacts. Manual: it is slow (minutes per case on CPU) and not needed on
+# every pull request, because CI replays committed recordings (ADR-0017).
+name: Live evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Suite: extraction, decisions, judge or all"
+        default: "judge"
+      limit:
+        description: "Cases per suite (empty = all)"
+        default: "6"
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start Ollama and pull the local model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > /tmp/ollama.log 2>&1 &)
+          sleep 5
+          ollama pull llama3.2:3b
+
+      - name: Train and promote the risk model (lumen-risk MCP server)
+        working-directory: ml
+        run: |
+          uv sync --locked
+          uv run python -m lumen_ml.train --rows 5000
+          uv run python -m lumen_ml.promote --version 1 --approved-by github-actions
+
+      - name: Run quality evals (cache mode records new answers)
+        run: |
+          ARGS="--suite ${{ inputs.suite }}"
+          if [ -n "${{ inputs.limit }}" ]; then ARGS="$ARGS --limit ${{ inputs.limit }}"; fi
+          pnpm eval:quality $ARGS
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: |
+            evals/reports/
+            evals/recordings/

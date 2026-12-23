@@ -21,7 +21,9 @@
     "ingest:policy": "tsx apps/api/scripts/ingest-policy.ts",
     "eval:retrieval": "tsx evals/src/run-retrieval-eval.ts",
     "dev:worker": "tsx apps/api/src/worker.ts",
-    "case:demo": "tsx apps/api/scripts/case-demo.ts"
+    "case:demo": "tsx apps/api/scripts/case-demo.ts",
+    "eval:generate": "tsx evals/scripts/generate-datasets.ts",
+    "eval:quality": "tsx evals/src/run-quality-evals.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
